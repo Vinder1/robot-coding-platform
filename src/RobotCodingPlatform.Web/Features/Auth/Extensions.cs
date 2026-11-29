@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using RobotCodingPlatform.CodeGeneration;
 using RobotCodingPlatform.Web.Features.Admin.UpdateRole;
 using RobotCodingPlatform.Web.Features.Auth.LogIn;
 using RobotCodingPlatform.Web.Features.Auth.Logout;
@@ -10,6 +11,7 @@ namespace RobotCodingPlatform.Web.Features.Auth;
 
 public static class AuthExtensions
 {
+    [PickMe]
     public static WebApplicationBuilder AddAuthServices(this WebApplicationBuilder builder)
     {
         var services = builder.Services;
