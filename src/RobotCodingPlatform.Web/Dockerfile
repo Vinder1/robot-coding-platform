@@ -3,6 +3,7 @@ WORKDIR /src
 
 COPY ["RobotCodingPlatform.Web/RobotCodingPlatform.Web.csproj", "RobotCodingPlatform.Web/"]
 COPY ["RobotCodingPlatform.Core/RobotCodingPlatform.Core.csproj", "RobotCodingPlatform.Core/"]
+COPY ["RobotCodingPlatform.CodeGeneration/RobotCodingPlatform.CodeGeneration.csproj", "RobotCodingPlatform.CodeGeneration/"]
 
 RUN dotnet restore "RobotCodingPlatform.Web/RobotCodingPlatform.Web.csproj"
 
