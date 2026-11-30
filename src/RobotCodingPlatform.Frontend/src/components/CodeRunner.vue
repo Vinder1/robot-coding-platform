@@ -13,6 +13,9 @@
           <span class="meta-chip">Старт ({{ challenge.startX }}, {{ challenge.startY }})</span>
           <span class="meta-chip">Цель ({{ challenge.goalX }}, {{ challenge.goalY }})</span>
           <span class="meta-chip">Препятствий: {{ challenge.obstacles.length }}</span>
+          <span v-if="challenge.hiddenMapCount > 0" class="meta-chip meta-chip-hidden">
+            Скрытых проверок после основной: {{ challenge.hiddenMapCount }}
+          </span>
         </div>
       </div>
       <button type="button" class="btn-exit" @click="emit('exit')">
@@ -177,6 +180,12 @@ turn_right</pre>
     <!-- Клиентское исполнение с анимацией робота -->
     <p v-if="localRun" class="run-score">
       Итераций на клиенте: <strong>{{ localRun.iterations }}</strong>
+    </p>
+    <p
+      v-if="localRun?.success && challenge && challenge.hiddenMapCount > 0"
+      class="hidden-maps-hint"
+    >
+      Основная карта пройдена. Скрытые карты проверяются на сервере при отправке решения.
     </p>
     <div ref="arenaWrapper">
       <RobotArena
@@ -638,6 +647,18 @@ onUnmounted(clearPollTimer);
   padding: 3px 8px;
   border-radius: 6px;
   white-space: nowrap;
+}
+
+.meta-chip-hidden {
+  color: #6f42c1;
+  font-weight: 600;
+}
+
+.hidden-maps-hint {
+  margin: 10px 0 0 0;
+  font-size: 13px;
+  color: #6f42c1;
+  text-align: center;
 }
 
 .btn-exit {

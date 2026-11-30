@@ -8,5 +8,6 @@ public record RunSolutionCommand(
     MapPoint Goal,
     List<MapPoint> Obstacles,
     int StartX,
-    int StartY
+    int StartY,
+    List<HiddenMapDefinition>? HiddenMaps = null
 );

@@ -13,6 +13,7 @@ public record ChallengeDto(
     int GoalX,
     int GoalY,
     IReadOnlyList<ChallengeObstacleDto> Obstacles,
+    int HiddenMapCount,
     DateTime CreatedAt);
 
 public record ChallengeSummaryDto(
@@ -25,6 +26,7 @@ public record ChallengeSummaryDto(
     int GoalX,
     int GoalY,
     int ObstacleCount,
+    int HiddenMapCount,
     DateTime CreatedAt);
 
 public static class ChallengeMappings
@@ -40,6 +42,7 @@ public static class ChallengeMappings
         challenge.GoalX,
         challenge.GoalY,
         [.. challenge.Obstacles.Select(o => new ChallengeObstacleDto(o.X, o.Y))],
+        challenge.HiddenMaps.Count,
         challenge.CreatedAt);
 
     public static ChallengeSummaryDto ToSummaryDto(this Challenge challenge) => new(
@@ -52,5 +55,6 @@ public static class ChallengeMappings
         challenge.GoalX,
         challenge.GoalY,
         challenge.Obstacles.Count,
+        challenge.HiddenMaps.Count,
         challenge.CreatedAt);
 }

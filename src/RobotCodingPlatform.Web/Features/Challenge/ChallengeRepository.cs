@@ -25,6 +25,7 @@ public class ChallengeRepository(AppDbContext context) : IChallengeRepository
     {
         return await _context.Challenges
             .AsNoTracking()
+            .Include(c => c.HiddenMaps)
             .OrderByDescending(c => c.CreatedAt)
             .ToListAsync(ct);
     }
@@ -33,6 +34,8 @@ public class ChallengeRepository(AppDbContext context) : IChallengeRepository
     {
         return _context.Challenges
             .AsNoTracking()
+            .Include(c => c.HiddenMaps)
+                .ThenInclude(h => h.Obstacles)
             .FirstOrDefaultAsync(c => c.Id == id, ct);
     }
 }
