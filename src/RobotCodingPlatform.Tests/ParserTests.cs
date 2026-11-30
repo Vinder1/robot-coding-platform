@@ -441,4 +441,56 @@ public class ParserTests
     {
         Assert.Throws<SyntaxError>(() => Parse("if true\n    stop\nelse 10\n    move 5"));
     }
+    
+    [Fact]
+    public void Parse_RepeatWithSingleCommand()
+    {
+        var tree = Parse("repeat 3\n    move 1");
+        var node = Assert.Single(tree);
+        var repeat = Assert.IsType<RepeatStatement>(node);
+        Assert.Equal(3, repeat.Count);
+        Assert.Single(repeat.Children);
+        var action = Assert.IsType<ActionCommand>(repeat.Children[0]);
+        Assert.Equal("move", action.Name);
+        Assert.Equal(new[] { 1 }, action.Arguments);
+    }
+
+    [Fact]
+    public void Parse_RepeatWithMultipleCommands()
+    {
+        var tree = Parse("repeat 2\n    move 1\n    turn_left");
+        var node = Assert.Single(tree);
+        var repeat = Assert.IsType<RepeatStatement>(node);
+        Assert.Equal(2, repeat.Count);
+        Assert.Equal(2, repeat.Children.Count);
+    }
+
+    [Fact]
+    public void Parse_NestedRepeat()
+    {
+        var tree = Parse("repeat 2\n    repeat 3\n        move 1");
+        var outer = Assert.IsType<RepeatStatement>(Assert.Single(tree));
+        Assert.Equal(2, outer.Count);
+        var inner = Assert.IsType<RepeatStatement>(Assert.Single(outer.Children));
+        Assert.Equal(3, inner.Count);
+        Assert.Single(inner.Children);
+    }
+
+    [Fact]
+    public void Parse_RepeatWithoutArgument_Throws()
+    {
+        Assert.Throws<SyntaxError>(() => Parse("repeat\n    move 1"));
+    }
+
+    [Fact]
+    public void Parse_RepeatWithMultipleArguments_Throws()
+    {
+        Assert.Throws<SyntaxError>(() => Parse("repeat 3 5\n    move 1"));
+    }
+
+    [Fact]
+    public void Parse_RepeatWithoutBlock_Throws()
+    {
+        Assert.Throws<SyntaxError>(() => Parse("repeat 3\nstop"));
+    }
 }

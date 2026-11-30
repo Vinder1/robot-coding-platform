@@ -371,6 +371,47 @@ public class LexerTests
     {
         Assert.Throws<SyntaxError>(() => Lexer.Tokenize("move 99999999999999999999"));
     }
+    
+    [Fact]
+    public void Tokenize_RecognizesRepeatCommand()
+    {
+        var tokens = Lexer.Tokenize("repeat 5");
+        Assert.Equal(
+            new[]
+            {
+                (TokenKind.Command, "repeat", 1),
+                (TokenKind.Number, "5", 1),
+                (TokenKind.EndOfLine, null, 1)
+            },
+            Simplify(tokens));
+    }
+
+    [Fact]
+    public void Tokenize_RepeatWithNestedBlock()
+    {
+        var tokens = Lexer.Tokenize(
+            "repeat 3\n" +
+            "    move 1\n" +
+            "    turn_left\n" +
+            "stop");
+        Assert.Equal(
+            new[]
+            {
+                (TokenKind.Command, "repeat", 1),
+                (TokenKind.Number, "3", 1),
+                (TokenKind.EndOfLine, null, 1),
+                (TokenKind.Indent, null, 2),
+                (TokenKind.Command, "move", 2),
+                (TokenKind.Number, "1", 2),
+                (TokenKind.EndOfLine, null, 2),
+                (TokenKind.Command, "turn_left", 3),
+                (TokenKind.EndOfLine, null, 3),
+                (TokenKind.Dedent, null, 4),
+                (TokenKind.Command, "stop", 4),
+                (TokenKind.EndOfLine, null, 4)
+            },
+            Simplify(tokens));
+    }
 
     private static (TokenKind Kind, string? Value, int Line)[] Simplify(IEnumerable<Token> tokens)
     {

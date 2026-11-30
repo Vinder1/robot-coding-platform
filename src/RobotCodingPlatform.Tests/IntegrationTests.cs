@@ -111,4 +111,45 @@ public class IntegrationTests
     
         Assert.True(robot.IsGoalReached);
     }
+    
+    [Fact]
+    public void Interpreter_ExecutesRepeat_Successfully()
+    {
+        var code = """
+                   repeat 3
+                       move 1
+                   """;
+
+        var map = new GameMap(5, 5, goal: (0, 3));
+        var robot = new Robot(map);
+
+        var tokens = Lexer.Tokenize(code);
+        var ast = Parser.Parse(tokens);
+        var interpreter = new Interpreter(robot);
+
+        interpreter.Interpret(ast);
+
+        Assert.True(robot.IsGoalReached);
+    }
+    
+    [Fact]
+    public void Interpreter_ExecutesNestedRepeat_Successfully()
+    {
+        var code = """
+                   repeat 2
+                       repeat 2
+                           move 1
+                   """;
+
+        var map = new GameMap(5, 5, goal: (0, 4));
+        var robot = new Robot(map);
+
+        var tokens = Lexer.Tokenize(code);
+        var ast = Parser.Parse(tokens);
+        var interpreter = new Interpreter(robot);
+
+        interpreter.Interpret(ast);
+
+        Assert.True(robot.IsGoalReached);
+    }
 }

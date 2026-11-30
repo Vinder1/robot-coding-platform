@@ -18,20 +18,17 @@ public class Interpreter(IRobot robot, ExecutionLimits? limits = null)
     private void ExecuteNode(Node node)
     {
         CheckBudget();
-
         switch (node)
         {
             case ActionCommand actionCommand:
                 robot.ExecuteCommand(actionCommand.Name, actionCommand.Arguments);
                 break;
-
             case IfStatement ifs:
                 if (EvaluateCondition(ifs.Condition)) 
                     Interpret(ifs.Children);
                 else if (ifs.ElseChildren is not null) 
                     Interpret(ifs.ElseChildren);
                 break;
-
             case WhileStatement whileStatement:
                 while (EvaluateCondition(whileStatement.Condition))
                 {
@@ -39,7 +36,13 @@ public class Interpreter(IRobot robot, ExecutionLimits? limits = null)
                     Interpret(whileStatement.Children);
                 }
                 break;
-
+            case RepeatStatement repeatStatement:
+                for (var i = 0; i < repeatStatement.Count; i++)
+                {
+                    CheckBudget();
+                    Interpret(repeatStatement.Children);
+                }
+                break;
             default:
                 throw new InvalidOperationException($"Unknown AST node type: {node.GetType().Name}");
         }
@@ -48,11 +51,9 @@ public class Interpreter(IRobot robot, ExecutionLimits? limits = null)
     private void CheckBudget()
     {
         _iterations++;
-
         if (_iterations > _limits.MaxIterations)
             throw new ExecutionLimitExceededException(
                 $"Execution limit exceeded: more than {_limits.MaxIterations} iterations.");
-
         if (_stopwatch.Elapsed > _limits.MaxDuration)
             throw new ExecutionLimitExceededException(
                 $"Execution limit exceeded: time limit of {_limits.MaxDuration.TotalSeconds:0.###} seconds.");
