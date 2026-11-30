@@ -41,6 +41,19 @@ public class CreateChallengeService(
             GoalX = request.GoalX,
             GoalY = request.GoalY,
             Obstacles = [.. (request.Obstacles ?? []).Select(o => new ChallengeObstacle { X = o.X, Y = o.Y })],
+            HiddenMaps = [.. (request.HiddenMaps ?? []).Select((map, index) => new ChallengeHiddenMap
+            {
+                Id = Guid.NewGuid(),
+                Name = map.Name.Trim(),
+                Position = index,
+                Width = map.Width,
+                Height = map.Height,
+                StartX = map.StartX,
+                StartY = map.StartY,
+                GoalX = map.GoalX,
+                GoalY = map.GoalY,
+                Obstacles = [.. (map.Obstacles ?? []).Select(o => new ChallengeHiddenMapObstacle { X = o.X, Y = o.Y })]
+            })],
             CreatedAt = DateTime.UtcNow
         };
 

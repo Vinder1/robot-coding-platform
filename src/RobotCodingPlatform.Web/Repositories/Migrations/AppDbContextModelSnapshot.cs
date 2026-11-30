@@ -250,6 +250,48 @@ namespace RobotCodingPlatform.Web.Repositories.Migrations
                     b.ToTable("Challenges");
                 });
 
+            modelBuilder.Entity("RobotCodingPlatform.Web.Features.Challenge.ChallengeHiddenMap", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChallengeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("GoalX")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("GoalY")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StartX")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StartY")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChallengeId");
+
+                    b.ToTable("ChallengeHiddenMaps");
+                });
+
             modelBuilder.Entity("RobotCodingPlatform.Web.Features.Solution.SolutionAttempt", b =>
                 {
                     b.Property<Guid>("Id")
@@ -273,6 +315,9 @@ namespace RobotCodingPlatform.Web.Repositories.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<int?>("Iterations")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -285,6 +330,8 @@ namespace RobotCodingPlatform.Web.Repositories.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ChallengeId", "Success", "Iterations");
 
                     b.HasIndex("ChallengeId", "UserId", "CreatedAt");
 
@@ -387,6 +434,44 @@ namespace RobotCodingPlatform.Web.Repositories.Migrations
                     b.Navigation("Obstacles");
                 });
 
+            modelBuilder.Entity("RobotCodingPlatform.Web.Features.Challenge.ChallengeHiddenMap", b =>
+                {
+                    b.HasOne("RobotCodingPlatform.Web.Features.Challenge.Challenge", null)
+                        .WithMany("HiddenMaps")
+                        .HasForeignKey("ChallengeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("RobotCodingPlatform.Web.Features.Challenge.ChallengeHiddenMapObstacle", "Obstacles", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<Guid>("ChallengeHiddenMapId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("X")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("Y")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("ChallengeHiddenMapId");
+
+                            b1.ToTable("ChallengeHiddenMapObstacles", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("ChallengeHiddenMapId");
+                        });
+
+                    b.Navigation("Obstacles");
+                });
+
             modelBuilder.Entity("RobotCodingPlatform.Web.Features.Solution.SolutionAttempt", b =>
                 {
                     b.HasOne("RobotCodingPlatform.Web.Features.Challenge.Challenge", "Challenge")
@@ -396,6 +481,11 @@ namespace RobotCodingPlatform.Web.Repositories.Migrations
                         .IsRequired();
 
                     b.Navigation("Challenge");
+                });
+
+            modelBuilder.Entity("RobotCodingPlatform.Web.Features.Challenge.Challenge", b =>
+                {
+                    b.Navigation("HiddenMaps");
                 });
 #pragma warning restore 612, 618
         }

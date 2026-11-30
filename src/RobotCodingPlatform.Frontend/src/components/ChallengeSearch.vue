@@ -40,6 +40,9 @@
             <span class="meta-chip">Старт ({{ item.startX }}, {{ item.startY }})</span>
             <span class="meta-chip">Цель ({{ item.goalX }}, {{ item.goalY }})</span>
             <span class="meta-chip">Препятствий: {{ item.obstacleCount }}</span>
+            <span v-if="item.hiddenMapCount > 0" class="meta-chip hidden-chip">
+              Скрытых карт: {{ item.hiddenMapCount }}
+            </span>
           </div>
         </div>
         <button type="button" class="btn btn-small" @click.stop="openChallenge(item)">
@@ -76,6 +79,10 @@
           <span class="detail-value">({{ selected.goalX }}, {{ selected.goalY }})</span>
         </div>
         <div class="detail-row">
+          <span class="detail-label">Скрытые карты</span>
+          <span class="detail-value">{{ selected.hiddenMapCount }}</span>
+        </div>
+        <div class="detail-row">
           <span class="detail-label">Создан</span>
           <span class="detail-value">{{ formatDate(selected.createdAt) }}</span>
         </div>
@@ -95,6 +102,7 @@
         </div>
       </div>
 
+      <ChallengeRating :challenge-id="selected.id" :refresh-token="refreshToken" />
       <SolutionAttempts :challenge-id="selected.id" :refresh-token="refreshToken" />
     </div>
   </div>
@@ -105,6 +113,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import axios from 'axios';
 import { api } from '@/api/api';
 import type { Challenge, ChallengeSummary } from '@/types/challenge';
+import ChallengeRating from './ChallengeRating.vue';
 import SolutionAttempts from './SolutionAttempts.vue';
 
 const props = defineProps<{
@@ -322,6 +331,12 @@ onMounted(loadChallenges);
   padding: 3px 8px;
   border-radius: 6px;
   white-space: nowrap;
+}
+
+.hidden-chip {
+  color: #6f42c1;
+  background-color: #f3effa;
+  font-weight: 600;
 }
 
 /* Детали */

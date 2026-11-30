@@ -1,15 +1,8 @@
 using Carter;
-using RobotCodingPlatform.Web.Extensions;
-using RobotCodingPlatform.Web.Features.SwaggerScalar;
 using FluentValidation;
-using RobotCodingPlatform.Web.Features.Users;
-using RobotCodingPlatform.Web.Features.Auth;
-using RobotCodingPlatform.Web.Features.Profile;
-using RobotCodingPlatform.Web.Features.Admin;
-using RobotCodingPlatform.Web.Features.Challenge;
-using RobotCodingPlatform.Web.Features.Code;
-using RobotCodingPlatform.Web.Features.Solution;
+using RobotCodingPlatform.Web.Extensions;
 using RobotCodingPlatform.Web.Features.Statistics;
+using RobotCodingPlatform.Web.Features.SwaggerScalar;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,14 +17,7 @@ builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.ConfigureDatabase();
 builder.ConfigureMassTransit();
 
-builder.AddUserServices();
-builder.AddAdminServices();
-builder.AddAuthServices();
-builder.AddProfileServices();
-builder.AddCodeServices();
-builder.AddChallengeServices();
-builder.AddSolutionServices();
-builder.AddStatisticsServices();
+builder.AddPlatformServices();
 
 builder.Services.AddCarter();
 

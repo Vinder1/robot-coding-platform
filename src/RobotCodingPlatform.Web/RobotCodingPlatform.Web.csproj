@@ -32,6 +32,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\RobotCodingPlatform.Core\RobotCodingPlatform.Core.csproj" />
+    <ProjectReference Include="..\RobotCodingPlatform.CodeGeneration\RobotCodingPlatform.CodeGeneration.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>
