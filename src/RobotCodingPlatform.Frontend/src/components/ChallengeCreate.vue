@@ -169,6 +169,196 @@
         </div>
       </div>
 
+      <div class="hidden-maps-section">
+        <div class="hidden-maps-header">
+          <div>
+            <span class="section-title">Скрытые карты ({{ form.hiddenMaps.length }})</span>
+            <p class="field-hint">
+              Опциональны. Пользователь видит только основную карту.
+              Скрытые карты исполняются на сервере после основной, и нужны
+              для проверки корректности работы алгоритма на разных входных данных.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            :disabled="isSubmitting || form.hiddenMaps.length >= MAX_HIDDEN_MAPS"
+            @click="addHiddenMap"
+          >
+            + Добавить скрытую карту
+          </button>
+        </div>
+
+        <div v-if="form.hiddenMaps.length === 0" class="no-hidden-maps">
+          Скрытых карт нет — испытание будет проверяться только по основной карте.
+        </div>
+
+        <div v-else class="hidden-map-list">
+          <div
+            v-for="(map, mapIndex) in form.hiddenMaps"
+            :key="map.uid"
+            class="hidden-map-card"
+          >
+            <div class="hidden-map-head">
+              <strong>Скрытая карта {{ mapIndex + 1 }}</strong>
+              <button
+                type="button"
+                class="btn btn-small btn-danger"
+                :disabled="isSubmitting"
+                @click="removeHiddenMap(mapIndex)"
+              >
+                Удалить
+              </button>
+            </div>
+
+            <div class="form-field">
+              <label :for="`hidden-map-name-${map.uid}`">Название</label>
+              <input
+                :id="`hidden-map-name-${map.uid}`"
+                v-model.trim="map.name"
+                type="text"
+                maxlength="100"
+                placeholder="Например, Вторая комната"
+                :disabled="isSubmitting"
+              />
+            </div>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label :for="`hidden-map-width-${map.uid}`">Ширина поля</label>
+                <input
+                  :id="`hidden-map-width-${map.uid}`"
+                  v-model.number="map.width"
+                  type="number"
+                  min="1"
+                  max="100"
+                  :disabled="isSubmitting"
+                  @change="normalizeMap(map)"
+                />
+              </div>
+              <div class="form-field">
+                <label :for="`hidden-map-height-${map.uid}`">Высота поля</label>
+                <input
+                  :id="`hidden-map-height-${map.uid}`"
+                  v-model.number="map.height"
+                  type="number"
+                  min="1"
+                  max="100"
+                  :disabled="isSubmitting"
+                  @change="normalizeMap(map)"
+                />
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <fieldset class="points-group" :disabled="isSubmitting">
+                <legend>Стартовая точка</legend>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label :for="`hidden-map-start-x-${map.uid}`">X</label>
+                    <input
+                      :id="`hidden-map-start-x-${map.uid}`"
+                      v-model.number="map.startX"
+                      type="number"
+                      min="0"
+                    />
+                  </div>
+                  <div class="form-field">
+                    <label :for="`hidden-map-start-y-${map.uid}`">Y</label>
+                    <input
+                      :id="`hidden-map-start-y-${map.uid}`"
+                      v-model.number="map.startY"
+                      type="number"
+                      min="0"
+                    />
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="points-group" :disabled="isSubmitting">
+                <legend>Цель</legend>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label :for="`hidden-map-goal-x-${map.uid}`">X</label>
+                    <input
+                      :id="`hidden-map-goal-x-${map.uid}`"
+                      v-model.number="map.goalX"
+                      type="number"
+                      min="0"
+                    />
+                  </div>
+                  <div class="form-field">
+                    <label :for="`hidden-map-goal-y-${map.uid}`">Y</label>
+                    <input
+                      :id="`hidden-map-goal-y-${map.uid}`"
+                      v-model.number="map.goalY"
+                      type="number"
+                      min="0"
+                    />
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="obstacles-section">
+              <div class="obstacles-header">
+                <span class="section-title">Препятствия ({{ map.obstacles.length }})</span>
+                <button
+                  type="button"
+                  class="btn btn-small"
+                  :disabled="isSubmitting"
+                  @click="map.obstacles = []"
+                >
+                  Очистить
+                </button>
+              </div>
+
+              <div v-if="map.obstacles.length === 0" class="no-obstacles">
+                Препятствий пока нет.
+              </div>
+              <div v-else class="obstacles-list">
+                <button
+                  v-for="(obstacle, obstacleIndex) in map.obstacles"
+                  :key="`${obstacle.x}:${obstacle.y}`"
+                  type="button"
+                  class="obstacle-chip"
+                  title="Удалить препятствие"
+                  :disabled="isSubmitting"
+                  @click="removeMapObstacle(map, obstacleIndex)"
+                >
+                  ({{ obstacle.x }}, {{ obstacle.y }}) ×
+                </button>
+              </div>
+
+              <p class="field-hint">
+                Кликните по клетке на карте ниже, чтобы поставить или убрать препятствие.
+              </p>
+
+              <div class="map-preview-wrapper">
+                <div
+                  class="map-preview"
+                  :style="{
+                    gridTemplateColumns: `repeat(${clampDimension(map.width)}, minmax(0, 1fr))`,
+                    width: `${previewWidthFor(map.width)}px`
+                  }"
+                >
+                  <button
+                    v-for="cell in cellsFor(map)"
+                    :key="`${map.uid}:${cell.x}:${cell.y}`"
+                    type="button"
+                    class="map-cell"
+                    :class="cellClassFor(map, cell)"
+                    :title="`(${cell.x}, ${cell.y})`"
+                    :disabled="isSubmitting"
+                    @click="toggleMapObstacle(map, cell.x, cell.y)"
+                  ></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="form-actions">
         <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
           {{ isSubmitting ? 'Создание...' : 'Создать challenge' }}
@@ -191,6 +381,21 @@ interface ChallengeObstacle {
   y: number;
 }
 
+interface MapDraft {
+  width: number;
+  height: number;
+  startX: number;
+  startY: number;
+  goalX: number;
+  goalY: number;
+  obstacles: ChallengeObstacle[];
+}
+
+interface HiddenMapDraft extends MapDraft {
+  uid: number;
+  name: string;
+}
+
 interface ChallengeDto {
   id: string;
   name: string;
@@ -201,6 +406,7 @@ const emit = defineEmits<{
 }>();
 
 const MAX_SIZE = 100;
+const MAX_HIDDEN_MAPS = 20;
 const MAX_PREVIEW_PX = 560;
 const CELL_GAP_PX = 2;
 
@@ -213,10 +419,12 @@ const form = reactive({
   startY: 0,
   goalX: 9,
   goalY: 9,
-  obstacles: [] as ChallengeObstacle[]
+  obstacles: [] as ChallengeObstacle[],
+  hiddenMaps: [] as HiddenMapDraft[]
 });
 
 const obstacleDraft = reactive({ x: 0, y: 0 });
+let hiddenMapUid = 0;
 const isSubmitting = ref(false);
 const errorMessages = ref<string[]>([]);
 const successMessage = ref('');
@@ -244,6 +452,97 @@ function clampDimension(value: unknown): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return 1;
   return Math.min(MAX_SIZE, Math.max(1, Math.trunc(parsed)));
+}
+
+function clampCoordinate(value: unknown, maxExclusive: number): number {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return 0;
+  return Math.min(maxExclusive - 1, Math.max(0, Math.trunc(parsed)));
+}
+
+function previewWidthFor(widthInput: unknown): number {
+  const width = clampDimension(widthInput);
+  const maxCell = Math.floor((MAX_PREVIEW_PX - CELL_GAP_PX * (width - 1)) / width);
+  const cell = Math.max(6, Math.min(28, maxCell));
+  return cell * width + CELL_GAP_PX * (width - 1);
+}
+
+function cellsFor(map: MapDraft): ChallengeObstacle[] {
+  const width = clampDimension(map.width);
+  const height = clampDimension(map.height);
+  const result: ChallengeObstacle[] = [];
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      result.push({ x, y });
+    }
+  }
+
+  return result;
+}
+
+function addHiddenMap() {
+  if (form.hiddenMaps.length >= MAX_HIDDEN_MAPS) {
+    errorMessages.value = [`Количество скрытых карт не должно превышать ${MAX_HIDDEN_MAPS}.`];
+    return;
+  }
+
+  const width = safeWidth.value;
+  const height = safeHeight.value;
+
+  form.hiddenMaps.push({
+    uid: ++hiddenMapUid,
+    name: `Скрытая карта ${form.hiddenMaps.length + 1}`,
+    width,
+    height,
+    startX: 0,
+    startY: 0,
+    goalX: Math.max(0, width - 1),
+    goalY: Math.max(0, height - 1),
+    obstacles: []
+  });
+}
+
+function removeHiddenMap(index: number) {
+  form.hiddenMaps.splice(index, 1);
+}
+
+function normalizeMap(map: HiddenMapDraft) {
+  const width = clampDimension(map.width);
+  const height = clampDimension(map.height);
+
+  map.width = width;
+  map.height = height;
+  map.obstacles = map.obstacles.filter((obstacle) => obstacle.x < width && obstacle.y < height);
+  map.startX = clampCoordinate(map.startX, width);
+  map.startY = clampCoordinate(map.startY, height);
+  map.goalX = clampCoordinate(map.goalX, width);
+  map.goalY = clampCoordinate(map.goalY, height);
+}
+
+function removeMapObstacle(map: MapDraft, index: number) {
+  map.obstacles.splice(index, 1);
+}
+
+function toggleMapObstacle(map: MapDraft, x: number, y: number) {
+  if ((map.startX === x && map.startY === y) || (map.goalX === x && map.goalY === y)) {
+    return;
+  }
+
+  const index = map.obstacles.findIndex((obstacle) => obstacle.x === x && obstacle.y === y);
+  if (index >= 0) {
+    map.obstacles.splice(index, 1);
+  } else {
+    map.obstacles.push({ x, y });
+  }
+}
+
+function cellClassFor(map: MapDraft, cell: ChallengeObstacle) {
+  return {
+    start: map.startX === cell.x && map.startY === cell.y,
+    goal: map.goalX === cell.x && map.goalY === cell.y,
+    obstacle: map.obstacles.some((obstacle) => obstacle.x === cell.x && obstacle.y === cell.y)
+  };
 }
 
 function isStart(x: number, y: number): boolean {
@@ -337,7 +636,17 @@ async function submit() {
       startY: form.startY,
       goalX: form.goalX,
       goalY: form.goalY,
-      obstacles: form.obstacles.map((obstacle) => ({ x: obstacle.x, y: obstacle.y }))
+      obstacles: form.obstacles.map((obstacle) => ({ x: obstacle.x, y: obstacle.y })),
+      hiddenMaps: form.hiddenMaps.map((map) => ({
+        name: map.name.trim(),
+        width: map.width,
+        height: map.height,
+        startX: map.startX,
+        startY: map.startY,
+        goalX: map.goalX,
+        goalY: map.goalY,
+        obstacles: map.obstacles.map((obstacle) => ({ x: obstacle.x, y: obstacle.y }))
+      }))
     });
 
     successMessage.value = `Challenge «${data.name}» создан.`;
@@ -355,6 +664,9 @@ function validateForm(): string[] {
 
   if (!form.name.trim()) errors.push('Название обязательно.');
   if (!form.description.trim()) errors.push('Описание обязательно.');
+  if (form.hiddenMaps.length > MAX_HIDDEN_MAPS) {
+    errors.push(`Количество скрытых карт не должно превышать ${MAX_HIDDEN_MAPS}.`);
+  }
 
   const width = Number(form.width);
   const height = Number(form.height);
@@ -389,7 +701,62 @@ function validateForm(): string[] {
     }
   }
 
+  errors.push(...validateHiddenMaps());
+
   return [...new Set(errors)];
+}
+
+function validateHiddenMaps(): string[] {
+  const errors: string[] = [];
+
+  form.hiddenMaps.forEach((map, index) => {
+    const label = `Скрытая карта ${index + 1}`;
+    const name = map.name.trim();
+
+    if (!name) {
+      errors.push(`${label}: название обязательно.`);
+    } else if (name.length > 100) {
+      errors.push(`${label}: название не должно превышать 100 символов.`);
+    }
+
+    const width = Number(map.width);
+    const height = Number(map.height);
+
+    if (!Number.isInteger(width) || width < 1 || width > MAX_SIZE) {
+      errors.push(`${label}: ширина должна быть от 1 до ${MAX_SIZE}.`);
+    }
+    if (!Number.isInteger(height) || height < 1 || height > MAX_SIZE) {
+      errors.push(`${label}: высота должна быть от 1 до ${MAX_SIZE}.`);
+    }
+
+    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) {
+      return;
+    }
+
+    if (!Number.isInteger(map.startX) || map.startX < 0 || map.startX >= width) {
+      errors.push(`${label}: стартовая точка должна находиться внутри карты.`);
+    }
+    if (!Number.isInteger(map.startY) || map.startY < 0 || map.startY >= height) {
+      errors.push(`${label}: стартовая точка должна находиться внутри карты.`);
+    }
+    if (!Number.isInteger(map.goalX) || map.goalX < 0 || map.goalX >= width) {
+      errors.push(`${label}: цель должна находиться внутри карты.`);
+    }
+    if (!Number.isInteger(map.goalY) || map.goalY < 0 || map.goalY >= height) {
+      errors.push(`${label}: цель должна находиться внутри карты.`);
+    }
+    if (map.startX === map.goalX && map.startY === map.goalY) {
+      errors.push(`${label}: цель не может совпадать со стартовой точкой.`);
+    }
+    if (map.obstacles.some((o) => o.x === map.startX && o.y === map.startY)) {
+      errors.push(`${label}: стартовая точка не может совпадать с препятствием.`);
+    }
+    if (map.obstacles.some((o) => o.x === map.goalX && o.y === map.goalY)) {
+      errors.push(`${label}: цель не может совпадать с препятствием.`);
+    }
+  });
+
+  return errors;
 }
 
 function describeErrors(error: unknown): string[] {
@@ -429,6 +796,7 @@ function resetForm(clearMessages = true) {
   form.goalX = 9;
   form.goalY = 9;
   form.obstacles = [];
+  form.hiddenMaps = [];
   obstacleDraft.x = 0;
   obstacleDraft.y = 0;
 
@@ -588,6 +956,64 @@ watch(
   color: #555;
 }
 
+/* Скрытые карты */
+.hidden-maps-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid #e9ecef;
+  border-radius: 10px;
+  padding: 16px;
+  background-color: #fbfbfd;
+}
+
+.hidden-maps-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hidden-maps-header .field-hint {
+  margin-top: 4px;
+  max-width: 640px;
+}
+
+.no-hidden-maps {
+  font-size: 13px;
+  color: #888;
+  font-style: italic;
+}
+
+.hidden-map-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hidden-map-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid #dee2e6;
+  border-radius: 10px;
+  padding: 16px;
+  background-color: white;
+}
+
+.hidden-map-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hidden-map-head strong {
+  font-size: 14px;
+  color: #333;
+}
+
 .obstacle-add-row {
   display: flex;
   gap: 10px;
@@ -723,6 +1149,15 @@ watch(
 
 .btn-small:hover:not(:disabled) {
   background-color: #dde2e6;
+}
+
+.btn-danger {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #f5c6cb;
 }
 
 /* Сообщения */

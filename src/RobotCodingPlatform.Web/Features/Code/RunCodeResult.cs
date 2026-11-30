@@ -6,6 +6,7 @@ public static class RunCodeErrorKind
     public const string InvalidMap = "InvalidMap";
     public const string Runtime = "Runtime";
     public const string LimitExceeded = "LimitExceeded";
+    public const string HiddenMapFailed = "HiddenMapFailed";
     public const string Timeout = "Timeout";
     public const string WorkerError = "WorkerError";
 }

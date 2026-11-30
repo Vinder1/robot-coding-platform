@@ -12,6 +12,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<User> Users { get; set; }
     public DbSet<RefreshToken> RefreshTokens { get; set; }
     public DbSet<Challenge> Challenges { get; set; }
+    public DbSet<ChallengeHiddenMap> ChallengeHiddenMaps { get; set; }
     public DbSet<SolutionAttempt> SolutionAttempts { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -52,6 +53,28 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             {
                 obstacle.ToTable("ChallengeObstacles");
                 obstacle.WithOwner().HasForeignKey("ChallengeId");
+                obstacle.Property<int>("Id");
+                obstacle.HasKey("Id");
+            });
+
+            entity.HasMany(c => c.HiddenMaps)
+                .WithOne()
+                .HasForeignKey(h => h.ChallengeId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ChallengeHiddenMap>(entity =>
+        {
+            entity.HasKey(h => h.Id);
+
+            entity.Property(h => h.Name)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            entity.OwnsMany(h => h.Obstacles, obstacle =>
+            {
+                obstacle.ToTable("ChallengeHiddenMapObstacles");
+                obstacle.WithOwner().HasForeignKey("ChallengeHiddenMapId");
                 obstacle.Property<int>("Id");
                 obstacle.HasKey("Id");
             });

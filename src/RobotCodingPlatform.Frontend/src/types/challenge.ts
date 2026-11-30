@@ -13,6 +13,7 @@ export interface ChallengeSummary {
   goalX: number;
   goalY: number;
   obstacleCount: number;
+  hiddenMapCount: number;
   createdAt: string;
 }
 

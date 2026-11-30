@@ -25,15 +25,10 @@ public class RunCodeService(
             return RunCodeResult.InvalidMap("Не заданы старт, цель или препятствия.");
         }
 
-        if (string.IsNullOrWhiteSpace(parameters.Code))
+        var validationError = ValidateCode(parameters.Code);
+        if (validationError is not null)
         {
-            return RunCodeResult.CompilationError("Код не может быть пустым.");
-        }
-
-        if (parameters.Code.Length > MaxCodeLength)
-        {
-            return RunCodeResult.CompilationError(
-                $"Код не должен превышать {MaxCodeLength} символов.");
+            return validationError;
         }
 
         var command = new RunScriptCommand(
@@ -46,6 +41,68 @@ public class RunCodeService(
                 StartY: parameters.Start.Y
             );
 
+        return await ExecuteCommand(command, cancellationToken);
+    }
+
+    public async Task<RunCodeResult?> RunChallenge(
+        Guid challengeId,
+        string code,
+        CancellationToken cancellationToken)
+    {
+        var challenge = await challengeRepository.GetByIdAsync(challengeId, cancellationToken);
+        if (challenge is null)
+        {
+            return null;
+        }
+
+        var validationError = ValidateCode(code);
+        if (validationError is not null)
+        {
+            return validationError;
+        }
+
+        var command = new RunScriptCommand(
+            Code: code,
+            Width: challenge.Width,
+            Height: challenge.Height,
+            Goal: new MapPoint(challenge.GoalX, challenge.GoalY),
+            Obstacles: [.. challenge.Obstacles.Select(o => new MapPoint(o.X, o.Y))],
+            StartX: challenge.StartX,
+            StartY: challenge.StartY,
+            HiddenMaps: [.. challenge.HiddenMaps
+                .OrderBy(h => h.Position)
+                .Select(h => new HiddenMapDefinition(
+                    h.Name,
+                    h.Width,
+                    h.Height,
+                    new MapPoint(h.GoalX, h.GoalY),
+                    [.. h.Obstacles.Select(o => new MapPoint(o.X, o.Y))],
+                    h.StartX,
+                    h.StartY))]);
+
+        return await ExecuteCommand(command, cancellationToken);
+    }
+
+    private static RunCodeResult? ValidateCode(string code)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            return RunCodeResult.CompilationError("Код не может быть пустым.");
+        }
+
+        if (code.Length > MaxCodeLength)
+        {
+            return RunCodeResult.CompilationError(
+                $"Код не должен превышать {MaxCodeLength} символов.");
+        }
+
+        return null;
+    }
+
+    private async Task<RunCodeResult> ExecuteCommand(
+        RunScriptCommand command,
+        CancellationToken cancellationToken)
+    {
         try
         {
             var response = await client.GetResponse<RunScriptResult>(
@@ -76,29 +133,5 @@ public class RunCodeService(
         {
             return RunCodeResult.WorkerError($"Ошибка Worker: {ex.Message}");
         }
-    }
-
-    public async Task<RunCodeResult?> RunChallenge(
-        Guid challengeId,
-        string code,
-        CancellationToken cancellationToken)
-    {
-        var challenge = await challengeRepository.GetByIdAsync(challengeId, cancellationToken);
-        if (challenge is null)
-        {
-            return null;
-        }
-
-        var parameters = new RunCodeParams
-        {
-            Width = challenge.Width,
-            Height = challenge.Height,
-            Goal = new Point { X = challenge.GoalX, Y = challenge.GoalY },
-            Start = new Point { X = challenge.StartX, Y = challenge.StartY },
-            Obstacles = [.. challenge.Obstacles.Select(o => new Point { X = o.X, Y = o.Y })],
-            Code = code
-        };
-
-        return await Run(parameters, cancellationToken);
     }
 }

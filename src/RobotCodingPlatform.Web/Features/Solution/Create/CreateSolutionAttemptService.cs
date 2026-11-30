@@ -77,7 +77,17 @@ public class CreateSolutionAttemptService(
                 new MapPoint(challenge.GoalX, challenge.GoalY),
                 [.. challenge.Obstacles.Select(o => new MapPoint(o.X, o.Y))],
                 challenge.StartX,
-                challenge.StartY),
+                challenge.StartY,
+                [.. challenge.HiddenMaps
+                    .OrderBy(h => h.Position)
+                    .Select(h => new HiddenMapDefinition(
+                        h.Name,
+                        h.Width,
+                        h.Height,
+                        new MapPoint(h.GoalX, h.GoalY),
+                        [.. h.Obstacles.Select(o => new MapPoint(o.X, o.Y))],
+                        h.StartX,
+                        h.StartY))]),
             ct);
 
         await repository.SaveChangesAsync(ct);

@@ -12,15 +12,29 @@ public class RunSolutionConsumer(
     {
         var message = context.Message;
 
-        var result = ScriptExecutor.Execute(
-            message.Code,
-            message.Width,
-            message.Height,
-            (message.Goal.X, message.Goal.Y),
-            (message.Obstacles ?? []).Select(o => (o.X, o.Y)),
-            message.StartX,
-            message.StartY,
-            limits);
+        var maps = new List<ExecutionMap>
+        {
+            new(
+                null,
+                message.Width,
+                message.Height,
+                (message.StartX, message.StartY),
+                (message.Goal.X, message.Goal.Y),
+                (message.Obstacles ?? []).Select(o => (o.X, o.Y)).ToList())
+        };
+
+        foreach (var hidden in message.HiddenMaps ?? [])
+        {
+            maps.Add(new ExecutionMap(
+                hidden.Name,
+                hidden.Width,
+                hidden.Height,
+                (hidden.StartX, hidden.StartY),
+                (hidden.Goal.X, hidden.Goal.Y),
+                (hidden.Obstacles ?? []).Select(o => (o.X, o.Y)).ToList()));
+        }
+
+        var result = ScriptExecutor.ExecuteMaps(message.Code, maps, limits);
 
         if (result.Error is not null)
         {
