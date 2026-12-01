@@ -1,6 +1,7 @@
 using Carter;
 using RobotCodingPlatform.Web.Features.Challenge.Create;
 using RobotCodingPlatform.Web.Features.Challenge.Rating;
+using RobotCodingPlatform.Web.Features.Challenge.Update;
 
 namespace RobotCodingPlatform.Web.Features.Challenge;
 
@@ -31,6 +32,40 @@ public class ChallengeEndpoints : ICarterModule
                 : Results.Ok(challenge.ToDto());
         })
         .WithSummary("Get challenge by id");
+
+        group.MapGet("/{id:guid}/admin", async (
+            Guid id,
+            IChallengeRepository repository,
+            CancellationToken ct) =>
+        {
+            var challenge = await repository.GetByIdAsync(id, ct);
+
+            return challenge is null
+                ? Results.NotFound()
+                : Results.Ok(challenge.ToAdminDto());
+        })
+        .RequireAuthorization("RequireAdminRole")
+        .WithSummary("Get challenge with hidden maps for editing (admin only)");
+
+        group.MapPut("/{id:guid}", async (
+            Guid id,
+            CreateChallengeRequest request,
+            IUpdateChallengeService service,
+            CancellationToken ct) =>
+        {
+            var result = await service.UpdateAsync(id, request, ct);
+
+            return result.Status switch
+            {
+                UpdateChallengeStatus.NotFound =>
+                    Results.NotFound(new { result.Errors }),
+                UpdateChallengeStatus.ValidationFailed =>
+                    Results.BadRequest(new { result.Errors }),
+                _ => Results.Ok(result.Challenge)
+            };
+        })
+        .RequireAuthorization("RequireAdminRole")
+        .WithSummary("Update challenge with hidden maps (admin only)");
 
         group.MapGet("/{id:guid}/rating", async (
             Guid id,

@@ -59,6 +59,17 @@
           Создание challenge
         </button>
         <button
+          v-if="authStore.isAdmin && editingChallengeId"
+          type="button"
+          role="tab"
+          class="window-tab"
+          :class="{ active: activeTab === 'edit-challenge' }"
+          :aria-selected="activeTab === 'edit-challenge'"
+          @click="activeTab = 'edit-challenge'"
+        >
+          Редактирование challenge
+        </button>
+        <button
           v-if="authStore.isAdmin"
           type="button"
           role="tab"
@@ -94,11 +105,19 @@
           v-show="activeTab === 'challenges'"
           :refresh-token="challengeRefreshToken"
           @try="onTryChallenge"
+          @edit="onEditChallenge"
         />
         <ChallengeCreate
           v-if="authStore.isAdmin"
           v-show="activeTab === 'create-challenge'"
           @created="onChallengeCreated"
+        />
+        <ChallengeCreate
+          v-if="authStore.isAdmin && editingChallengeId"
+          v-show="activeTab === 'edit-challenge'"
+          :challenge-id="editingChallengeId"
+          @saved="onChallengeSaved"
+          @cancel="onEditCancel"
         />
         <AdminPanel v-if="authStore.isAdmin" v-show="activeTab === 'admin'" />
         <StatisticsPanel v-if="authStore.isAdmin" v-show="activeTab === 'statistics'" />
@@ -126,13 +145,35 @@ import type { Challenge } from './types/challenge';
 const authStore = useAuthStore();
 authStore.initialize();
 
-type WindowTab = 'code' | 'profile' | 'challenges' | 'create-challenge' | 'admin' | 'statistics';
+type WindowTab =
+  | 'code'
+  | 'profile'
+  | 'challenges'
+  | 'create-challenge'
+  | 'edit-challenge'
+  | 'admin'
+  | 'statistics';
 const activeTab = ref<WindowTab>('code');
 const challengeRefreshToken = ref(0);
 const activeChallenge = ref<Challenge | null>(null);
+const editingChallengeId = ref<string | null>(null);
 
 function onChallengeCreated() {
   challengeRefreshToken.value += 1;
+  activeTab.value = 'challenges';
+}
+
+function onEditChallenge(challengeId: string) {
+  editingChallengeId.value = challengeId;
+  activeTab.value = 'edit-challenge';
+}
+
+function onChallengeSaved() {
+  challengeRefreshToken.value += 1;
+}
+
+function onEditCancel() {
+  editingChallengeId.value = null;
   activeTab.value = 'challenges';
 }
 
@@ -163,16 +204,27 @@ watch(
   (isLoggedIn) => {
     if (!isLoggedIn) {
       activeChallenge.value = null;
+      editingChallengeId.value = null;
       activeTab.value = 'code';
     }
   }
 );
 
-// Если роль администратора сняли, закрываем админ-панель и создание challenge
+// Если роль администратора сняли, закрываем админские вкладки
 watch(
   () => authStore.isAdmin,
   (isAdminNow) => {
-    if (!isAdminNow && (activeTab.value === 'admin' || activeTab.value === 'create-challenge' || activeTab.value === 'statistics')) {
+    if (!isAdminNow) {
+      editingChallengeId.value = null;
+    }
+
+    if (
+      !isAdminNow &&
+      (activeTab.value === 'admin' ||
+        activeTab.value === 'create-challenge' ||
+        activeTab.value === 'edit-challenge' ||
+        activeTab.value === 'statistics')
+    ) {
       activeTab.value = 'code';
     }
   }
