@@ -5,9 +5,15 @@ public enum TokenKind
     Command,
     Number,
     Operator,
-    LParen, 
+    LParen,
     RParen,
     EndOfLine,
     Indent,
-    Dedent
+    Dedent,
+    Let,
+    Assign,
+    Plus,
+    Minus,
+    Star,
+    Slash
 }
