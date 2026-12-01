@@ -1,3 +1,12 @@
+FROM node:24-alpine AS frontend
+WORKDIR /src/RobotCodingPlatform.Frontend
+
+COPY ["RobotCodingPlatform.Frontend/package.json", "RobotCodingPlatform.Frontend/package-lock.json", "./"]
+RUN npm ci
+
+COPY ["RobotCodingPlatform.Frontend/", "./"]
+RUN npm run build
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
@@ -8,6 +17,9 @@ COPY ["RobotCodingPlatform.CodeGeneration/RobotCodingPlatform.CodeGeneration.csp
 RUN dotnet restore "RobotCodingPlatform.Web/RobotCodingPlatform.Web.csproj"
 
 COPY . .
+
+RUN rm -rf RobotCodingPlatform.Web/wwwroot
+COPY --from=frontend /src/RobotCodingPlatform.Web/wwwroot ./RobotCodingPlatform.Web/wwwroot
 
 WORKDIR "/src/RobotCodingPlatform.Web"
 RUN dotnet publish "RobotCodingPlatform.Web.csproj" -c Release -o /app/publish /p:UseAppHost=false
