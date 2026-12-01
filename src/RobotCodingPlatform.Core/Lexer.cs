@@ -46,13 +46,18 @@ public static class Lexer
                     indents.Pop();
                     tokens.Add(new MarkerToken(TokenKind.Dedent, i + 1));
                 }
+
                 if (indentWidth != indents.Peek())
                     throw new SyntaxError("Incorrect indentation", i + 1);
             }
 
             while (position < line.Length)
             {
-                if (char.IsWhiteSpace(line[position])) { position++; continue; }
+                if (char.IsWhiteSpace(line[position]))
+                {
+                    position++;
+                    continue;
+                }
 
                 var start = position;
                 var current = line[position];
@@ -76,16 +81,40 @@ public static class Lexer
                         position++;
                     var text2 = line[start..position];
                     if (!int.TryParse(text2, NumberStyles.Integer,
-                                      CultureInfo.InvariantCulture, out var value))
+                            CultureInfo.InvariantCulture, out var value))
                         throw new SyntaxError($"Incorrect number '{text2}'", i + 1);
                     tokens.Add(new NumberToken(value, i + 1));
                 }
-                else if (current == '(') { tokens.Add(new MarkerToken(TokenKind.LParen, i + 1)); position++; }
-                else if (current == ')') { tokens.Add(new MarkerToken(TokenKind.RParen, i + 1)); position++; }
-                else if (current == '+') { tokens.Add(new MarkerToken(TokenKind.Plus, i + 1)); position++; }
-                else if (current == '-') { tokens.Add(new MarkerToken(TokenKind.Minus, i + 1)); position++; }
-                else if (current == '*') { tokens.Add(new MarkerToken(TokenKind.Star, i + 1)); position++; }
-                else if (current == '/') { tokens.Add(new MarkerToken(TokenKind.Slash, i + 1)); position++; }
+                else if (current == '(')
+                {
+                    tokens.Add(new MarkerToken(TokenKind.LParen, i + 1));
+                    position++;
+                }
+                else if (current == ')')
+                {
+                    tokens.Add(new MarkerToken(TokenKind.RParen, i + 1));
+                    position++;
+                }
+                else if (current == '+')
+                {
+                    tokens.Add(new MarkerToken(TokenKind.Plus, i + 1));
+                    position++;
+                }
+                else if (current == '-')
+                {
+                    tokens.Add(new MarkerToken(TokenKind.Minus, i + 1));
+                    position++;
+                }
+                else if (current == '*')
+                {
+                    tokens.Add(new MarkerToken(TokenKind.Star, i + 1));
+                    position++;
+                }
+                else if (current == '/')
+                {
+                    tokens.Add(new MarkerToken(TokenKind.Slash, i + 1));
+                    position++;
+                }
                 else if (current == '=')
                 {
                     position++;
@@ -124,6 +153,7 @@ public static class Lexer
                     throw new SyntaxError($"Unexpected symbol '{current}'", i + 1);
                 }
             }
+
             tokens.Add(new MarkerToken(TokenKind.EndOfLine, i + 1));
         }
 
@@ -132,6 +162,7 @@ public static class Lexer
             indents.Pop();
             tokens.Add(new MarkerToken(TokenKind.Dedent, lines.Length));
         }
+
         return tokens;
     }
 }

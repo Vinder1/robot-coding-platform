@@ -55,7 +55,10 @@ public static class Parser
                         tokens[position] is CommandToken { Text: "else" } elseToken)
                     {
                         position++;
-                        if (position >= tokens.Count || tokens[position] is not MarkerToken { Kind: TokenKind.EndOfLine })
+                        if (position >= tokens.Count || tokens[position] is not MarkerToken
+                            {
+                                Kind: TokenKind.EndOfLine
+                            })
                             throw new SyntaxError("Expected end of line after 'else'", elseToken.Line);
                         position++;
                         if (position >= tokens.Count || tokens[position] is not MarkerToken { Kind: TokenKind.Indent })
@@ -67,6 +70,7 @@ public static class Parser
                         position++;
                         result[^1] = ifNode with { ElseChildren = elseChildren };
                     }
+
                     break;
                 case MarkerToken { Kind: TokenKind.Dedent }:
                     return result;
@@ -80,6 +84,7 @@ public static class Parser
                     throw new SyntaxError($"Unexpected token '{token}'", token.Line);
             }
         }
+
         return result;
     }
 
@@ -170,7 +175,8 @@ public static class Parser
         if (!endOfLine)
             throw new SyntaxError("Expected end of line, got end of input", line);
 
-        if (isConditional && (position >= tokens.Count || tokens[position] is not MarkerToken { Kind: TokenKind.Indent }))
+        if (isConditional &&
+            (position >= tokens.Count || tokens[position] is not MarkerToken { Kind: TokenKind.Indent }))
             throw new SyntaxError($"'{name}' requires an indented block", line);
 
         return name switch
@@ -205,6 +211,7 @@ public static class Parser
             var right = ParseMultiplicative(tokens, ref position);
             left = new BinaryExpression(left, op, right, left.Line);
         }
+
         return left;
     }
 
@@ -220,6 +227,7 @@ public static class Parser
             var right = ParsePrimary(tokens, ref position);
             left = new BinaryExpression(left, op, right, left.Line);
         }
+
         return left;
     }
 
@@ -268,6 +276,7 @@ public static class Parser
             position++;
             left = new OrCondition(left, ParseAndCondition(tokens, ref position));
         }
+
         return left;
     }
 
@@ -279,6 +288,7 @@ public static class Parser
             position++;
             left = new AndCondition(left, ParseNotCondition(tokens, ref position));
         }
+
         return left;
     }
 
@@ -289,6 +299,7 @@ public static class Parser
             position++;
             return new NotCondition(ParseNotCondition(tokens, ref position));
         }
+
         return ParsePrimaryCondition(tokens, ref position);
     }
 
@@ -346,6 +357,7 @@ public static class Parser
                 var right = ParseExpression(tokens, ref position);
                 return new ComparisonCondition(left, op.Text, right);
             }
+
             throw new SyntaxError("Expected comparison operator after number", num.Line);
         }
 

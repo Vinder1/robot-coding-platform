@@ -38,6 +38,7 @@ public class Interpreter(IRobot robot, ExecutionLimits? limits = null)
                     CheckBudget();
                     Interpret(whileStatement.Children);
                 }
+
                 break;
             case RepeatStatement repeatStatement:
                 var count = EvalInt(repeatStatement.Count);
@@ -46,6 +47,7 @@ public class Interpreter(IRobot robot, ExecutionLimits? limits = null)
                     CheckBudget();
                     Interpret(repeatStatement.Children);
                 }
+
                 break;
             case LetStatement letStatement:
                 if (_variables.ContainsKey(letStatement.Name))
@@ -120,8 +122,8 @@ public class Interpreter(IRobot robot, ExecutionLimits? limits = null)
         {
             "==" => l == r,
             "!=" => l != r,
-            "<"  => l <  r,
-            ">"  => l >  r,
+            "<" => l < r,
+            ">" => l > r,
             "<=" => l <= r,
             ">=" => l >= r,
             _ => throw new InvalidOperationException($"Unknown comparison operator '{op}'")
