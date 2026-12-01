@@ -1,9 +1,13 @@
 <template>
   <div class="challenge-create-card">
     <div class="card-header">
-      <h2>Создание challenge</h2>
-      <span class="endpoint-badge">POST api/challenges</span>
+      <h2>{{ isEditing ? 'Редактирование challenge' : 'Создание challenge' }}</h2>
+      <span class="endpoint-badge">
+        {{ isEditing ? `PUT api/challenges/${challengeId}` : 'POST api/challenges' }}
+      </span>
     </div>
+
+    <div v-if="isLoadingChallenge" class="loading-message">Загрузка испытания...</div>
 
     <div v-if="errorMessages.length > 0" class="error-message">
       <div v-for="(message, index) in errorMessages" :key="index">{{ message }}</div>
@@ -360,10 +364,37 @@
       </div>
 
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
-          {{ isSubmitting ? 'Создание...' : 'Создать challenge' }}
+        <button
+          type="submit"
+          class="btn btn-primary"
+          :disabled="isSubmitting || isLoadingChallenge"
+        >
+          {{
+            isSubmitting
+              ? isEditing
+                ? 'Сохранение...'
+                : 'Создание...'
+              : isEditing
+                ? 'Сохранить изменения'
+                : 'Создать challenge'
+          }}
         </button>
-        <button type="button" class="btn btn-secondary" :disabled="isSubmitting" @click="resetForm()">
+        <button
+          v-if="isEditing"
+          type="button"
+          class="btn btn-secondary"
+          :disabled="isSubmitting"
+          @click="emit('cancel')"
+        >
+          Отмена
+        </button>
+        <button
+          v-else
+          type="button"
+          class="btn btn-secondary"
+          :disabled="isSubmitting"
+          @click="resetForm()"
+        >
           Сбросить
         </button>
       </div>
@@ -375,6 +406,7 @@
 import { computed, reactive, ref, watch } from 'vue';
 import axios from 'axios';
 import { api } from '@/api/api';
+import type { ChallengeAdmin } from '@/types/challenge';
 
 interface ChallengeObstacle {
   x: number;
@@ -401,9 +433,18 @@ interface ChallengeDto {
   name: string;
 }
 
+const props = defineProps<{
+  challengeId?: string | null;
+}>();
+
 const emit = defineEmits<{
   created: [id: string];
+  saved: [id: string];
+  cancel: [];
 }>();
+
+const isEditing = computed(() => Boolean(props.challengeId));
+const isLoadingChallenge = ref(false);
 
 const MAX_SIZE = 100;
 const MAX_HIDDEN_MAPS = 20;
@@ -626,32 +667,45 @@ async function submit() {
 
   isSubmitting.value = true;
 
-  try {
-    const { data } = await api.post<ChallengeDto>('/challenges', {
-      name: form.name.trim(),
-      description: form.description.trim(),
-      width: form.width,
-      height: form.height,
-      startX: form.startX,
-      startY: form.startY,
-      goalX: form.goalX,
-      goalY: form.goalY,
-      obstacles: form.obstacles.map((obstacle) => ({ x: obstacle.x, y: obstacle.y })),
-      hiddenMaps: form.hiddenMaps.map((map) => ({
-        name: map.name.trim(),
-        width: map.width,
-        height: map.height,
-        startX: map.startX,
-        startY: map.startY,
-        goalX: map.goalX,
-        goalY: map.goalY,
-        obstacles: map.obstacles.map((obstacle) => ({ x: obstacle.x, y: obstacle.y }))
-      }))
-    });
+  const payload = {
+    name: form.name.trim(),
+    description: form.description.trim(),
+    width: form.width,
+    height: form.height,
+    startX: form.startX,
+    startY: form.startY,
+    goalX: form.goalX,
+    goalY: form.goalY,
+    obstacles: form.obstacles.map((obstacle) => ({ x: obstacle.x, y: obstacle.y })),
+    hiddenMaps: form.hiddenMaps.map((map) => ({
+      name: map.name.trim(),
+      width: map.width,
+      height: map.height,
+      startX: map.startX,
+      startY: map.startY,
+      goalX: map.goalX,
+      goalY: map.goalY,
+      obstacles: map.obstacles.map((obstacle) => ({ x: obstacle.x, y: obstacle.y }))
+    }))
+  };
 
-    successMessage.value = `Challenge «${data.name}» создан.`;
-    resetForm(false);
-    emit('created', data.id);
+  try {
+    if (isEditing.value && props.challengeId) {
+      const { data } = await api.put<ChallengeAdmin>(
+        `/challenges/${props.challengeId}`,
+        payload
+      );
+
+      fillForm(data);
+      successMessage.value = `Challenge «${data.name}» обновлён.`;
+      emit('saved', data.id);
+    } else {
+      const { data } = await api.post<ChallengeDto>('/challenges', payload);
+
+      successMessage.value = `Challenge «${data.name}» создан.`;
+      resetForm(false);
+      emit('created', data.id);
+    }
   } catch (error) {
     errorMessages.value = describeErrors(error);
   } finally {
@@ -805,6 +859,81 @@ function resetForm(clearMessages = true) {
     successMessage.value = '';
   }
 }
+
+function fillForm(data: ChallengeAdmin) {
+  form.name = data.name;
+  form.description = data.description;
+  form.width = data.width;
+  form.height = data.height;
+  form.startX = data.startX;
+  form.startY = data.startY;
+  form.goalX = data.goalX;
+  form.goalY = data.goalY;
+  form.obstacles = data.obstacles.map((obstacle) => ({ x: obstacle.x, y: obstacle.y }));
+  form.hiddenMaps = [...data.hiddenMaps]
+    .sort((left, right) => left.position - right.position)
+    .map((map) => ({
+      uid: ++hiddenMapUid,
+      name: map.name,
+      width: map.width,
+      height: map.height,
+      startX: map.startX,
+      startY: map.startY,
+      goalX: map.goalX,
+      goalY: map.goalY,
+      obstacles: map.obstacles.map((obstacle) => ({ x: obstacle.x, y: obstacle.y }))
+    }));
+  obstacleDraft.x = 0;
+  obstacleDraft.y = 0;
+}
+
+async function loadChallenge(id: string) {
+  isLoadingChallenge.value = true;
+  errorMessages.value = [];
+  successMessage.value = '';
+
+  try {
+    const { data } = await api.get<ChallengeAdmin>(`/challenges/${id}/admin`);
+    fillForm(data);
+  } catch (error) {
+    errorMessages.value = describeLoadErrors(error);
+  } finally {
+    isLoadingChallenge.value = false;
+  }
+}
+
+function describeLoadErrors(error: unknown): string[] {
+  if (axios.isAxiosError(error)) {
+    if (error.response?.status === 401) return ['Требуется авторизация администратора.'];
+    if (error.response?.status === 403) return ['Недостаточно прав для редактирования challenge.'];
+    if (error.response?.status === 404) return ['Испытание не найдено.'];
+
+    const data = error.response?.data as { errors?: unknown; message?: string } | undefined;
+    if (Array.isArray(data?.errors)) return data.errors.map((item) => String(item));
+    if (data?.message) return [data.message];
+
+    return ['Не удалось загрузить испытание.'];
+  }
+
+  if (error instanceof Error) return [error.message];
+  return ['Не удалось загрузить испытание.'];
+}
+
+watch(
+  () => props.challengeId,
+  (id) => {
+    errorMessages.value = [];
+    successMessage.value = '';
+
+    if (!id) {
+      resetForm(false);
+      return;
+    }
+
+    void loadChallenge(id);
+  },
+  { immediate: true }
+);
 
 // Убираем препятствия, которые вышли за пределы карты после изменения размера,
 // и подтягиваем старт/цель внутрь поля.
@@ -1161,6 +1290,15 @@ watch(
 }
 
 /* Сообщения */
+.loading-message {
+  margin-bottom: 20px;
+  padding: 12px;
+  background-color: #e7f1ff;
+  color: #0b5ed7;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
 .error-message {
   margin-bottom: 20px;
   padding: 12px;
