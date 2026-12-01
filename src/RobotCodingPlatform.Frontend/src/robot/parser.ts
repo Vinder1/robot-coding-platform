@@ -1,12 +1,15 @@
 import { RobotSyntaxError } from './syntaxError';
 import type {
   CommandToken,
+  ComparisonOperator,
   Condition,
+  Expression,
   Node,
   Token,
 } from './types';
 
 const KEYWORDS = new Set(['if', 'else', 'while', 'and', 'or', 'not', 'true', 'false']);
+const COMPARISON_OPS = new Set<string>(['==', '!=', '<', '>', '<=', '>=']);
 
 function tokenToString(token: Token): string {
   switch (token.kind) {
@@ -23,8 +26,8 @@ function tokenToString(token: Token): string {
 
 /**
  * Повторяет Parser из RobotCodingPlatform.Core:
- * команды с числовыми аргументами, if/else/while,
- * условия and/or/not и датчики.
+ * команды с аргументами, if/else/while/repeat, let и присваивание,
+ * условия and/or/not, сравнения и арифметические выражения.
  */
 export class Parser {
   private position = 0;
@@ -49,6 +52,12 @@ export class Parser {
     while (this.position < this.tokens.length) {
       const token = this.tokens[this.position]!;
 
+      if (token.kind === 'let') {
+        this.position++;
+        result.push(this.parseLetStatement(token.line));
+        continue;
+      }
+
       if (token.kind === 'command') {
         this.position++;
         result.push(this.parseCommandNode(token));
@@ -62,13 +71,12 @@ export class Parser {
 
         const parent = result[result.length - 1]!;
 
-        if (parent.type !== 'if' && parent.type !== 'while') {
+        if (parent.type !== 'if' && parent.type !== 'while' && parent.type !== 'repeat') {
           throw new RobotSyntaxError('This statement cannot have a nested block', token.line);
         }
 
         this.position++;
-        const children = this.parseBlock();
-        parent.children = children;
+        parent.children = this.parseBlock();
 
         const dedent = this.tokens[this.position];
         if (!dedent || dedent.kind !== 'dedent') {
@@ -124,17 +132,68 @@ export class Parser {
     return result;
   }
 
+  private parseLetStatement(line: number): Node {
+    const nameToken = this.tokens[this.position];
+    if (!nameToken || nameToken.kind !== 'command') {
+      throw new RobotSyntaxError("Expected variable name after 'let'", line);
+    }
+
+    const name = nameToken.text;
+    if (KEYWORDS.has(name)) {
+      throw new RobotSyntaxError(
+        `'${name}' is a keyword and cannot be a variable name`,
+        nameToken.line,
+      );
+    }
+    this.position++;
+
+    const assign = this.tokens[this.position];
+    if (!assign || assign.kind !== 'assign') {
+      throw new RobotSyntaxError("Expected '=' after variable name", line);
+    }
+    this.position++;
+
+    const value = this.parseExpression();
+    this.consumeEndOfLine(line);
+
+    return { type: 'let', name, value, line };
+  }
+
   private parseCommandNode(keyword: CommandToken): Node {
     const name = keyword.text;
     const line = keyword.line;
     const isConditional = name === 'if' || name === 'while';
+    const isRepeat = name === 'repeat';
 
-    if (!isConditional && KEYWORDS.has(name)) {
+    if (!isConditional && !isRepeat && KEYWORDS.has(name)) {
       throw new RobotSyntaxError(`'${name}' cannot be used as a command`, line);
     }
 
     const condition = isConditional ? this.parseCondition() : null;
-    const args: number[] = [];
+
+    if (!isConditional && !isRepeat) {
+      const next = this.tokens[this.position];
+      if (next && next.kind === 'assign') {
+        this.position++;
+        const value = this.parseExpression();
+        this.consumeEndOfLine(line);
+        return { type: 'assign', name, value, line };
+      }
+    }
+
+    if (isRepeat) {
+      const count = this.parseExpression();
+      this.consumeEndOfLine(line);
+
+      const indent = this.tokens[this.position];
+      if (!indent || indent.kind !== 'indent') {
+        throw new RobotSyntaxError("'repeat' requires an indented block", line);
+      }
+
+      return { type: 'repeat', count, children: [], line };
+    }
+
+    const args: Expression[] = [];
     let endOfLine = false;
 
     while (!endOfLine && this.position < this.tokens.length) {
@@ -142,12 +201,15 @@ export class Parser {
 
       if (token.kind === 'number') {
         if (isConditional) {
-          throw new RobotSyntaxError(
-            `Unexpected argument '${token.value}' after condition`,
-            token.line,
-          );
+          throw new RobotSyntaxError('Unexpected argument after condition', token.line);
         }
-        args.push(token.value);
+        args.push({ type: 'number', value: token.value, line: token.line });
+        this.position++;
+      } else if (token.kind === 'command' && !KEYWORDS.has(token.text)) {
+        if (isConditional) {
+          throw new RobotSyntaxError('Unexpected argument after condition', token.line);
+        }
+        args.push({ type: 'variable', name: token.text, line: token.line });
         this.position++;
       } else if (token.kind === 'eol') {
         endOfLine = true;
@@ -181,6 +243,88 @@ export class Parser {
     }
 
     return { type: 'action', name, args, line };
+  }
+
+  private consumeEndOfLine(line: number): void {
+    const token = this.tokens[this.position];
+    if (!token) {
+      throw new RobotSyntaxError('Expected end of line, got end of input', line);
+    }
+
+    if (token.kind !== 'eol') {
+      throw new RobotSyntaxError(`Expected end of line, got '${tokenToString(token)}'`, token.line);
+    }
+
+    this.position++;
+  }
+
+  private parseExpression(): Expression {
+    return this.parseAdditive();
+  }
+
+  private parseAdditive(): Expression {
+    let left = this.parseMultiplicative();
+
+    while (this.position < this.tokens.length) {
+      const token = this.tokens[this.position]!;
+      if (token.kind !== 'plus' && token.kind !== 'minus') break;
+
+      const op = token.kind === 'plus' ? '+' : '-';
+      this.position++;
+      const right = this.parseMultiplicative();
+      left = { type: 'binary', left, op, right, line: left.line };
+    }
+
+    return left;
+  }
+
+  private parseMultiplicative(): Expression {
+    let left = this.parsePrimary();
+
+    while (this.position < this.tokens.length) {
+      const token = this.tokens[this.position]!;
+      if (token.kind !== 'star' && token.kind !== 'slash') break;
+
+      const op = token.kind === 'star' ? '*' : '/';
+      this.position++;
+      const right = this.parsePrimary();
+      left = { type: 'binary', left, op, right, line: left.line };
+    }
+
+    return left;
+  }
+
+  private parsePrimary(): Expression {
+    if (this.position >= this.tokens.length) {
+      const line = this.tokens.length > 0 ? this.tokens[this.tokens.length - 1]!.line : 1;
+      throw new RobotSyntaxError('Expected expression, got end of input', line);
+    }
+
+    const token = this.tokens[this.position]!;
+
+    if (token.kind === 'lparen') {
+      this.position++;
+      const inner = this.parseExpression();
+
+      const closing = this.tokens[this.position];
+      if (!closing || closing.kind !== 'rparen') {
+        throw new RobotSyntaxError("Expected ')'", closing?.line ?? token.line);
+      }
+      this.position++;
+      return inner;
+    }
+
+    if (token.kind === 'number') {
+      this.position++;
+      return { type: 'number', value: token.value, line: token.line };
+    }
+
+    if (token.kind === 'command' && !KEYWORDS.has(token.text)) {
+      this.position++;
+      return { type: 'variable', name: token.text, line: token.line };
+    }
+
+    throw new RobotSyntaxError(`Expected expression, got '${tokenToString(token)}'`, token.line);
   }
 
   private parseCondition(): Condition {
@@ -223,10 +367,10 @@ export class Parser {
       return { type: 'not', inner: this.parseNot() };
     }
 
-    return this.parsePrimary();
+    return this.parsePrimaryCondition();
   }
 
-  private parsePrimary(): Condition {
+  private parsePrimaryCondition(): Condition {
     if (this.position >= this.tokens.length) {
       const line = this.tokens.length > 0 ? this.tokens[this.tokens.length - 1]!.line : 1;
       throw new RobotSyntaxError('Expected condition, got end of input', line);
@@ -246,24 +390,53 @@ export class Parser {
       return inner;
     }
 
-    if (token.kind !== 'command') {
-      throw new RobotSyntaxError(
-        `Expected condition, got '${tokenToString(token)}'`,
-        token.line,
-      );
-    }
-
-    if (token.text === 'true' || token.text === 'false') {
+    if (token.kind === 'command' && (token.text === 'true' || token.text === 'false')) {
       this.position++;
       return { type: 'bool', value: token.text === 'true' };
     }
 
-    if (KEYWORDS.has(token.text)) {
-      throw new RobotSyntaxError(`Unexpected keyword '${token.text}'`, token.line);
+    if (token.kind === 'command' && !KEYWORDS.has(token.text)) {
+      const left: Expression = { type: 'variable', name: token.text, line: token.line };
+      this.position++;
+
+      const next = this.tokens[this.position];
+      if (next && next.kind === 'operator' && COMPARISON_OPS.has(next.text)) {
+        this.position++;
+        const right = this.parseExpression();
+        return {
+          type: 'comparison',
+          left,
+          op: next.text as ComparisonOperator,
+          right,
+        };
+      }
+
+      return { type: 'sensor', name: token.text };
     }
 
-    this.position++;
-    return { type: 'sensor', name: token.text };
+    if (token.kind === 'number') {
+      const left: Expression = { type: 'number', value: token.value, line: token.line };
+      this.position++;
+
+      const next = this.tokens[this.position];
+      if (next && next.kind === 'operator' && COMPARISON_OPS.has(next.text)) {
+        this.position++;
+        const right = this.parseExpression();
+        return {
+          type: 'comparison',
+          left,
+          op: next.text as ComparisonOperator,
+          right,
+        };
+      }
+
+      throw new RobotSyntaxError('Expected comparison operator after number', token.line);
+    }
+
+    throw new RobotSyntaxError(
+      `Expected condition, got '${tokenToString(token)}'`,
+      token.line,
+    );
   }
 }
 

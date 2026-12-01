@@ -33,12 +33,25 @@
           Условия: <code>if</code> / <code>while</code> / <code>else</code>, операторы
           <code>and</code>, <code>or</code>, <code>not</code>
         </li>
+        <li><code>repeat N</code> — повторить блок N раз</li>
+        <li>Переменные: <code>let x = 5</code>, присваивание <code>x = x + 1</code></li>
+        <li>Арифметика: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code></li>
+        <li>
+          Сравнения: <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>,
+          <code>&lt;=</code>, <code>&gt;=</code>
+        </li>
         <li>Блок — отступ 4 пробела, комментарии — <code>#</code></li>
-        <li>После <code>if</code> / <code>while</code> / <code>else</code> двоеточие не ставится</li>
+        <li>
+          После <code>if</code> / <code>while</code> / <code>else</code> / <code>repeat</code>
+          двоеточие не ставится
+        </li>
       </ul>
-      <pre class="lang-example">while not wall_forward
-    move
-turn_right</pre>
+      <pre class="lang-example">let step = 2
+repeat 3
+    move step
+    turn_right
+if wall_forward
+    turn_left</pre>
     </details>
 
     <form @submit.prevent="runCode" class="runner-form">
