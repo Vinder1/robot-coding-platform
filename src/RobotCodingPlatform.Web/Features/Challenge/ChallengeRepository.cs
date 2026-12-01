@@ -8,6 +8,8 @@ public interface IChallengeRepository
     Task<Challenge> CreateAsync(Challenge challenge, CancellationToken ct = default);
     Task<IReadOnlyList<Challenge>> GetAllAsync(CancellationToken ct = default);
     Task<Challenge?> GetByIdAsync(Guid id, CancellationToken ct = default);
+    Task<Challenge?> GetTrackedByIdAsync(Guid id, CancellationToken ct = default);
+    Task SaveChangesAsync(CancellationToken ct = default);
 }
 
 public class ChallengeRepository(AppDbContext context) : IChallengeRepository
@@ -37,5 +39,18 @@ public class ChallengeRepository(AppDbContext context) : IChallengeRepository
             .Include(c => c.HiddenMaps)
                 .ThenInclude(h => h.Obstacles)
             .FirstOrDefaultAsync(c => c.Id == id, ct);
+    }
+
+    public Task<Challenge?> GetTrackedByIdAsync(Guid id, CancellationToken ct = default)
+    {
+        return _context.Challenges
+            .Include(c => c.HiddenMaps)
+                .ThenInclude(h => h.Obstacles)
+            .FirstOrDefaultAsync(c => c.Id == id, ct);
+    }
+
+    public Task SaveChangesAsync(CancellationToken ct = default)
+    {
+        return _context.SaveChangesAsync(ct);
     }
 }

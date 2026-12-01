@@ -56,6 +56,14 @@
       <div class="detail-header">
         <h3>{{ selected.name }}</h3>
         <div class="detail-actions">
+          <button
+            v-if="authStore.isAdmin"
+            type="button"
+            class="btn btn-secondary"
+            @click="editChallenge"
+          >
+            Редактировать
+          </button>
           <button type="button" class="btn btn-primary" @click="tryChallenge">
             Попробовать испытание
           </button>
@@ -112,6 +120,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import axios from 'axios';
 import { api } from '@/api/api';
+import { useAuthStore } from '@/stores/authStore';
 import type { Challenge, ChallengeSummary } from '@/types/challenge';
 import ChallengeRating from './ChallengeRating.vue';
 import SolutionAttempts from './SolutionAttempts.vue';
@@ -122,7 +131,10 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   try: [challenge: Challenge];
+  edit: [challengeId: string];
 }>();
+
+const authStore = useAuthStore();
 
 const challenges = ref<ChallengeSummary[]>([]);
 const selected = ref<Challenge | null>(null);
@@ -187,6 +199,11 @@ async function openChallenge(item: ChallengeSummary) {
 function tryChallenge() {
   if (!selected.value) return;
   emit('try', selected.value);
+}
+
+function editChallenge() {
+  if (!selected.value) return;
+  emit('edit', selected.value.id);
 }
 
 function describeError(error: unknown, fallback: string): string {
