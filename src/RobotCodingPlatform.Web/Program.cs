@@ -38,4 +38,9 @@ app.MapGet("/", () => Results.File("index.html", "text/html"));
 app.MapSwaggerAndScalar();
 app.MapCarter();
 
+// SPA-роутинг: неизвестные api-пути остаются 404, остальное отдаёт index.html,
+// чтобы прямые ссылки вида /challenges/{id}/run работали после перезагрузки.
+app.MapFallback("/api/{**path}", () => Results.NotFound());
+app.MapFallbackToFile("index.html");
+
 app.Run();

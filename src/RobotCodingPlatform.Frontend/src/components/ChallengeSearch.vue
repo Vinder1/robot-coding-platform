@@ -117,7 +117,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onActivated, onMounted, ref, watch } from 'vue';
 import axios from 'axios';
 import { api } from '@/api/api';
 import { useAuthStore } from '@/stores/authStore';
@@ -226,6 +226,15 @@ watch(
 );
 
 onMounted(loadChallenges);
+
+// При возврате на вкладку из KeepAlive обновляем список и попытки.
+let hasBeenActivated = false;
+onActivated(() => {
+  if (hasBeenActivated) {
+    void loadChallenges();
+  }
+  hasBeenActivated = true;
+});
 </script>
 
 <style scoped>

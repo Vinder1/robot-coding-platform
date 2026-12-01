@@ -18,6 +18,8 @@ export const useAuthStore = defineStore('auth', () => {
   const showRegisterModal = ref(false);
   const user = ref<NullableUser>(empty_nullable_user());
 
+  let initializationPromise: Promise<void> | null = null;
+
   const isAdmin = computed(
     () => user.value.hasUser && user.value.user.role?.trim().toLowerCase() === 'admin'
   );
@@ -62,6 +64,19 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = empty_nullable_user();
   }
 
+  /** Инициализирует сессию один раз, не дублируя запросы из роутера и App. */
+  function ensureInitialized(): Promise<void> {
+    if (isInitialized.value) {
+      return Promise.resolve();
+    }
+
+    initializationPromise ??= initialize().finally(() => {
+      initializationPromise = null;
+    });
+
+    return initializationPromise;
+  }
+
   return {
     isLoggedIn,
     isInitialized,
@@ -70,6 +85,7 @@ export const useAuthStore = defineStore('auth', () => {
     showRegisterOverlay: showRegisterModal,
     user,
     initialize,
+    ensureInitialized,
     reset
   };
 });
