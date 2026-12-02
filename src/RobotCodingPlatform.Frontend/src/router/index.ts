@@ -36,7 +36,7 @@ const router = createRouter({
       name: 'challenges',
       component: ChallengesView,
       meta: {
-        title: 'Поиск challenge',
+        title: 'Поиск испытания',
         requiresAuth: true
       }
     },

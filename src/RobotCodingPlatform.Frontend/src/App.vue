@@ -42,7 +42,7 @@
           role="tab"
           :to="{ name: 'challenges' }"
         >
-          Поиск challenge
+          Поиск испытания
         </RouterLink>
         <RouterLink
           v-if="authStore.isAdmin"
@@ -195,21 +195,21 @@ watch(
 }
 
 .btn-login {
-  background-color: #28a745;
+  background-color: #4b5563;
   color: white;
 }
 
 .btn-login:hover {
-  background-color: #1e7e34;
+  background-color: #374151;
 }
 
 .btn-register {
-  background-color: #ffc107;
+  background-color: #d1d5db;
   color: #333;
 }
 
 .btn-register:hover {
-  background-color: #e0a800;
+  background-color: #bfc5cd;
 }
 
 /* Переключение окон */
@@ -239,12 +239,12 @@ watch(
 }
 
 .window-tab:hover {
-  color: #007bff;
+  color: #4b5563;
 }
 
 .window-tab.active {
   background-color: white;
-  color: #007bff;
+  color: #4b5563;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 

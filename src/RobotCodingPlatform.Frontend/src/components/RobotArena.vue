@@ -15,14 +15,6 @@
         >
           {{ playButtonLabel }}
         </button>
-        <button
-          type="button"
-          class="arena-btn"
-          :disabled="frames.length <= 1"
-          @click="restart"
-        >
-          Сначала
-        </button>
         <select v-model.number="speedMs" class="arena-speed" aria-label="Скорость анимации">
           <option :value="650">Медленно</option>
           <option :value="300">Обычно</option>
@@ -263,16 +255,6 @@ function togglePlayback() {
   startPlayback();
 }
 
-function restart() {
-  if (props.frames.length <= 1) return;
-
-  clearTimer();
-  isPlaying.value = false;
-  frameIndex.value = 0;
-  rebuildVisited(0);
-  startPlayback();
-}
-
 // Новый запуск — сбрасываем анимацию и сразу проигрываем.
 watch(
   () => props.frames,
@@ -409,7 +391,7 @@ onUnmounted(clearTimer);
 }
 
 .arena-cell.visited {
-  background-color: #e3f2fd;
+  background-color: #eceef1;
 }
 
 .arena-cell.obstacle {
@@ -417,7 +399,7 @@ onUnmounted(clearTimer);
 }
 
 .arena-cell.goal {
-  background-color: #d0e7ff;
+  background-color: #d9dce1;
 }
 
 .arena-cell.goal::after {
@@ -425,11 +407,11 @@ onUnmounted(clearTimer);
   position: absolute;
   inset: 22%;
   border-radius: 50%;
-  background-color: #007bff;
+  background-color: #4b5563;
 }
 
 .arena-cell.start {
-  background-color: #e6f7ea;
+  background-color: #f5f5f6;
 }
 
 .arena-cell.start::after {
@@ -437,7 +419,7 @@ onUnmounted(clearTimer);
   position: absolute;
   inset: 28%;
   border-radius: 50%;
-  border: 2px solid #28a745;
+  border: 2px solid #4b5563;
   box-sizing: border-box;
 }
 
@@ -448,8 +430,8 @@ onUnmounted(clearTimer);
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffc266, #ff9800 65%, #ef6c00);
-  border: 1px solid #e65100;
+  background: radial-gradient(circle at 35% 30%, #9ca3af, #6b7280 65%, #4b5563);
+  border: 1px solid #374151;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   z-index: 2;
   pointer-events: none;
@@ -488,13 +470,13 @@ onUnmounted(clearTimer);
 }
 
 .swatch.start {
-  background-color: #e6f7ea;
-  border-color: #28a745;
+  background-color: #f5f5f6;
+  border-color: #4b5563;
 }
 
 .swatch.goal {
-  background-color: #007bff;
-  border-color: #007bff;
+  background-color: #4b5563;
+  border-color: #4b5563;
 }
 
 .swatch.obstacle {
@@ -503,8 +485,8 @@ onUnmounted(clearTimer);
 }
 
 .swatch.visited {
-  background-color: #e3f2fd;
-  border-color: #90caf9;
+  background-color: #eceef1;
+  border-color: #adb3bc;
 }
 
 .arena-status {
@@ -535,13 +517,13 @@ onUnmounted(clearTimer);
 }
 
 .arena-status.running {
-  background-color: #e7f1ff;
-  color: #0b5ed7;
+  background-color: #f1f2f4;
+  color: #4b5563;
 }
 
 .arena-status.success {
-  background-color: #d4edda;
-  color: #155724;
+  background-color: #f1f2f4;
+  color: #374151;
 }
 
 .arena-status.failure,

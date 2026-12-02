@@ -489,7 +489,7 @@ onMounted(loadUsers);
 
 .search-row input:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: #4b5563;
 }
 
 .checkbox-row {
@@ -556,7 +556,7 @@ onMounted(loadUsers);
 }
 
 .user-row.selected {
-  background-color: #eaf3ff;
+  background-color: #f3f4f6;
 }
 
 .user-row.deleted .name-text,
@@ -597,7 +597,7 @@ onMounted(loadUsers);
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background-color: #007bff;
+  background-color: #4b5563;
   color: white;
   font-size: 13px;
   font-weight: bold;
@@ -664,8 +664,8 @@ onMounted(loadUsers);
 .success-message {
   margin-bottom: 20px;
   padding: 12px;
-  background-color: #d4edda;
-  color: #155724;
+  background-color: #f1f2f4;
+  color: #374151;
   border-radius: 8px;
   font-size: 14px;
 }
@@ -691,7 +691,7 @@ onMounted(loadUsers);
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background-color: #007bff;
+  background-color: #4b5563;
   color: white;
   font-size: 20px;
   font-weight: bold;
@@ -752,8 +752,8 @@ onMounted(loadUsers);
 }
 
 .active-badge {
-  background-color: #d4edda;
-  color: #155724;
+  background-color: #f1f2f4;
+  color: #374151;
 }
 
 .deleted-badge {
@@ -826,7 +826,7 @@ onMounted(loadUsers);
 
 .role-row select:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: #4b5563;
 }
 
 /* Кнопки */
@@ -846,12 +846,12 @@ onMounted(loadUsers);
 }
 
 .btn-primary {
-  background-color: #007bff;
+  background-color: #4b5563;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0056b3;
+  background-color: #374151;
 }
 
 .btn-secondary {
@@ -888,12 +888,12 @@ onMounted(loadUsers);
 
 .btn-restore {
   width: 100%;
-  background-color: #28a745;
+  background-color: #4b5563;
   color: white;
 }
 
 .btn-restore:hover:not(:disabled) {
-  background-color: #1e7e34;
+  background-color: #374151;
 }
 
 @media (max-width: 640px) {

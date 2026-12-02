@@ -517,7 +517,7 @@ onMounted(() => {
 
 .filter-row input:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: #4b5563;
 }
 
 .export-row {
@@ -545,12 +545,12 @@ onMounted(() => {
 }
 
 .btn-primary {
-  background-color: #007bff;
+  background-color: #4b5563;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0069d9;
+  background-color: #374151;
 }
 
 .btn-secondary {
@@ -563,12 +563,12 @@ onMounted(() => {
 }
 
 .btn-export {
-  background-color: #28a745;
+  background-color: #4b5563;
   color: white;
 }
 
 .btn-export:hover:not(:disabled) {
-  background-color: #1e7e34;
+  background-color: #374151;
 }
 
 .error-message,
@@ -585,8 +585,8 @@ onMounted(() => {
 }
 
 .success-message {
-  background-color: #d4edda;
-  color: #155724;
+  background-color: #f1f2f4;
+  color: #374151;
 }
 
 .overview {
@@ -607,8 +607,8 @@ onMounted(() => {
 }
 
 .stat-tile.success {
-  background-color: #eef8f1;
-  border-color: #cdebd8;
+  background-color: #f5f5f6;
+  border-color: #d6d9de;
 }
 
 .stat-tile.danger {
@@ -703,7 +703,7 @@ onMounted(() => {
 }
 
 .text-success {
-  color: #1e7e34;
+  color: #374151;
 }
 
 .text-danger {
@@ -738,8 +738,8 @@ onMounted(() => {
 }
 
 .status-badge.healthy {
-  background-color: #d4edda;
-  color: #155724;
+  background-color: #f1f2f4;
+  color: #374151;
 }
 
 .status-badge.unhealthy {
@@ -778,7 +778,7 @@ onMounted(() => {
 
 .search-row input:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: #4b5563;
 }
 
 @media (max-width: 600px) {

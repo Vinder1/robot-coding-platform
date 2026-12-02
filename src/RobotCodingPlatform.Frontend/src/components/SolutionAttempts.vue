@@ -278,13 +278,13 @@ onUnmounted(clearPollTimer);
 }
 
 .attempt-status.pending {
-  background-color: #e7f1ff;
-  color: #0b5ed7;
+  background-color: #f1f2f4;
+  color: #4b5563;
 }
 
 .attempt-status.succeeded {
-  background-color: #d4edda;
-  color: #155724;
+  background-color: #f1f2f4;
+  color: #374151;
 }
 
 .attempt-status.failed {
@@ -303,11 +303,11 @@ onUnmounted(clearPollTimer);
 }
 
 .attempt-result.pending {
-  color: #0b5ed7;
+  color: #4b5563;
 }
 
 .attempt-result.success {
-  color: #155724;
+  color: #374151;
 }
 
 .attempt-result.failure {
@@ -338,7 +338,7 @@ onUnmounted(clearPollTimer);
 }
 
 .attempt-score {
-  color: #0b5ed7;
+  color: #4b5563;
   font-weight: 600;
 }
 </style>
