@@ -3,5 +3,6 @@
   <Project Path="RobotCodingPlatform.CodeGeneration\RobotCodingPlatform.CodeGeneration.csproj" Type="Classic C#" />
   <Project Path="RobotCodingPlatform.Tests\RobotCodingPlatform.Tests.csproj" Type="Classic C#" />
   <Project Path="RobotCodingPlatform.Web/RobotCodingPlatform.Web.csproj" />
+  <Project Path="RobotCodingPlatform.Web.Tests\RobotCodingPlatform.Web.Tests.csproj" Type="Classic C#" />
   <Project Path="RobotExecutorWorker\RobotExecutorWorker.csproj" Type="Classic C#" />
 </Solution>

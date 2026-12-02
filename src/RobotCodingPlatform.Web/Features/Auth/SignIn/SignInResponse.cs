@@ -3,7 +3,7 @@ namespace RobotCodingPlatform.Web.Features.Auth.SignIn;
 public class SignInResponse
 {
     public bool Success { get; init; }
-    public string[] Errors { get; init; } = null!;
+    public string[] Errors { get; init; } = [];
 
     public NewToken NewAccessToken { get; init; }
     public NewToken NewRefreshToken { get; init; }
