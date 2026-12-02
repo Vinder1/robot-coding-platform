@@ -5,18 +5,15 @@
 
       <form @submit.prevent="handleLogin" class="auth-form">
         <div class="form-group">
-          <label for="login-email">Email</label>
           <input id="login-email" v-model="loginForm.email" type="email" required placeholder="Введите ваш email" />
         </div>
 
         <div class="form-group">
-          <label for="login-password">Пароль</label>
           <input id="login-password" v-model="loginForm.password" type="password" required
             placeholder="Введите пароль" />
         </div>
 
         <button type="submit" class="btn btn-primary">Войти</button>
-        <button class="close" @click="close">&times;</button>
       </form>
 
       <div v-if="loginError" class="error-message">{{ loginError }}</div>
@@ -118,31 +115,31 @@ p {
 }
 
 .btn-primary {
-  background-color: #007bff;
+  background-color: #4b5563;
   color: white;
 }
 
 .btn-primary:hover {
-  background-color: #0056b3;
+  background-color: #374151;
   transform: translateY(-2px);
 }
 
 .btn-login {
-  background-color: #28a745;
+  background-color: #4b5563;
   color: white;
 }
 
 .btn-login:hover {
-  background-color: #1e7e34;
+  background-color: #374151;
 }
 
 .btn-register {
-  background-color: #ffc107;
+  background-color: #d1d5db;
   color: #333;
 }
 
 .btn-register:hover {
-  background-color: #e0a800;
+  background-color: #bfc5cd;
 }
 
 /* Оверлеи */
@@ -188,12 +185,6 @@ p {
   gap: 8px;
 }
 
-.form-group label {
-  font-size: 14px;
-  color: #555;
-  font-weight: 500;
-}
-
 .form-group input {
   padding: 12px 16px;
   border: 2px solid #e0e0e0;
@@ -204,7 +195,7 @@ p {
 
 .form-group input:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: #4b5563;
 }
 
 .error-message {

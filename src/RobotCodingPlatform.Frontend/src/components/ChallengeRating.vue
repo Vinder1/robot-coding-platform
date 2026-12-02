@@ -232,7 +232,7 @@ watch(
 .rating-table .place {
   width: 40px;
   font-weight: 700;
-  color: #0b5ed7;
+  color: #4b5563;
 }
 
 .rating-table .user {
@@ -243,7 +243,7 @@ watch(
 .rating-table .iterations {
   font-family: 'Consolas', 'Monaco', monospace;
   font-weight: 700;
-  color: #155724;
+  color: #374151;
   white-space: nowrap;
 }
 

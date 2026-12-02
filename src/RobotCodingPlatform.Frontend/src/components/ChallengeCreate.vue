@@ -1039,7 +1039,7 @@ watch(
 .form-field textarea:focus,
 .obstacle-add-row input:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: #4b5563;
 }
 
 .field-hint {
@@ -1210,7 +1210,7 @@ watch(
 }
 
 .map-cell:hover:not(:disabled) {
-  background-color: #dbe9ff;
+  background-color: #e5e7eb;
 }
 
 .map-cell.obstacle {
@@ -1218,12 +1218,12 @@ watch(
 }
 
 .map-cell.start {
-  background-color: #28a745;
+  background-color: #4b5563;
   cursor: not-allowed;
 }
 
 .map-cell.goal {
-  background-color: #007bff;
+  background-color: #4b5563;
   cursor: not-allowed;
 }
 
@@ -1252,12 +1252,12 @@ watch(
 }
 
 .btn-primary {
-  background-color: #007bff;
+  background-color: #4b5563;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0069d9;
+  background-color: #374151;
 }
 
 .btn-secondary {
@@ -1293,8 +1293,8 @@ watch(
 .loading-message {
   margin-bottom: 20px;
   padding: 12px;
-  background-color: #e7f1ff;
-  color: #0b5ed7;
+  background-color: #f1f2f4;
+  color: #4b5563;
   border-radius: 8px;
   font-size: 14px;
 }
@@ -1314,8 +1314,8 @@ watch(
 .success-message {
   margin-bottom: 20px;
   padding: 12px;
-  background-color: #d4edda;
-  color: #155724;
+  background-color: #f1f2f4;
+  color: #374151;
   border-radius: 8px;
   font-size: 14px;
 }

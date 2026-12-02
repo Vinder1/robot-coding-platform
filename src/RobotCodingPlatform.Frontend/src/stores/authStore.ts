@@ -26,17 +26,28 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function initialize() {
     try {
-      isLoggedIn.value = await auth.isSignedInWithRefresh();
+      const signedIn = await auth.isSignedInWithRefresh();
 
-      if (isLoggedIn.value) {
-        const profileData = await fetchUserProfile();
-        if (profileData.hasUser || !user.value.hasUser) {
-          user.value = profileData;
-        }
+      if (!signedIn) {
+        reset();
+        return;
       }
+
+      const profileData = await fetchUserProfile();
+
+      // Токен мог остаться от старой сессии (например, после пересоздания БД).
+      // Если профиль не получен, сбрасываем авторизацию, иначе профиль остаётся пустым.
+      if (!profileData.hasUser) {
+        auth.clear();
+        reset();
+        return;
+      }
+
+      user.value = profileData;
+      isLoggedIn.value = true;
     } catch (error) {
       console.error('Ошибка инициализации авторизации:', error);
-      isLoggedIn.value = false;
+      reset();
     } finally {
       isInitialized.value = true;
     }

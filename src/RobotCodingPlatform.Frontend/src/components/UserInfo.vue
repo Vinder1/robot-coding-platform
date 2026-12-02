@@ -246,7 +246,7 @@ function extractError(error: unknown, fallback: string): string {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background-color: #007bff;
+  background-color: #4b5563;
   color: white;
   font-size: 24px;
   font-weight: bold;
@@ -288,8 +288,8 @@ function extractError(error: unknown, fallback: string): string {
 
 .btn-icon:hover {
   background-color: #f0f0f0;
-  color: #007bff;
-  border-color: #007bff;
+  color: #4b5563;
+  border-color: #4b5563;
 }
 
 /* Форма редактирования имени */
@@ -302,7 +302,7 @@ function extractError(error: unknown, fallback: string): string {
 
 .name-input {
   padding: 8px 12px;
-  border: 2px solid #007bff;
+  border: 2px solid #4b5563;
   border-radius: 8px;
   font-size: 14px;
   width: 100%;
@@ -328,12 +328,12 @@ function extractError(error: unknown, fallback: string): string {
 }
 
 .btn-save {
-  background-color: #28a745;
+  background-color: #4b5563;
   color: white;
 }
 
 .btn-save:hover {
-  background-color: #1e7e34;
+  background-color: #374151;
 }
 
 .btn-cancel {
@@ -369,8 +369,8 @@ function extractError(error: unknown, fallback: string): string {
 .success-message {
   margin-bottom: 20px;
   padding: 12px;
-  background-color: #d4edda;
-  color: #155724;
+  background-color: #f1f2f4;
+  color: #374151;
   border-radius: 8px;
   font-size: 14px;
 }
