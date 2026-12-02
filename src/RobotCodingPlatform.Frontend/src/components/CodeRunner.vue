@@ -33,12 +33,25 @@
           Условия: <code>if</code> / <code>while</code> / <code>else</code>, операторы
           <code>and</code>, <code>or</code>, <code>not</code>
         </li>
+        <li><code>repeat N</code> — повторить блок N раз</li>
+        <li>Переменные: <code>let x = 5</code>, присваивание <code>x = x + 1</code></li>
+        <li>Арифметика: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code></li>
+        <li>
+          Сравнения: <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>,
+          <code>&lt;=</code>, <code>&gt;=</code>
+        </li>
         <li>Блок — отступ 4 пробела, комментарии — <code>#</code></li>
-        <li>После <code>if</code> / <code>while</code> / <code>else</code> двоеточие не ставится</li>
+        <li>
+          После <code>if</code> / <code>while</code> / <code>else</code> / <code>repeat</code>
+          двоеточие не ставится
+        </li>
       </ul>
-      <pre class="lang-example">while not wall_forward
-    move
-turn_right</pre>
+      <pre class="lang-example">let step = 2
+repeat 3
+    move step
+    turn_right
+if wall_forward
+    turn_left</pre>
     </details>
 
     <form @submit.prevent="runCode" class="runner-form">
@@ -48,18 +61,18 @@ turn_right</pre>
           <h3>Размер поля</h3>
           <div class="inputs-row">
             <div class="form-group">
-              <label for="grid-width">Width (Ширина)</label>
+              <label for="grid-width">Ширина</label>
               <input id="grid-width" v-model.number="form.width" type="number" min="1" required />
             </div>
             <div class="form-group">
-              <label for="grid-height">Height (Высота)</label>
+              <label for="grid-height">Высота</label>
               <input id="grid-height" v-model.number="form.height" type="number" min="1" required />
             </div>
           </div>
         </div>
 
         <div class="param-box">
-          <h3>Старт (Start)</h3>
+          <h3>Старт</h3>
           <div class="inputs-row">
             <div class="form-group">
               <label for="start-x">X</label>
@@ -73,7 +86,7 @@ turn_right</pre>
         </div>
 
         <div class="param-box">
-          <h3>Цель (Goal)</h3>
+          <h3>Цель</h3>
           <div class="inputs-row">
             <div class="form-group">
               <label for="goal-x">X</label>
@@ -90,7 +103,7 @@ turn_right</pre>
       <!-- Список препятствий (только в свободном режиме) -->
       <div v-if="!isChallengeMode" class="obstacles-section">
         <div class="section-header">
-          <label>Препятствия (Obstacles)</label>
+          <label>Препятствия</label>
           <button type="button" class="btn-small btn-add" @click="addObstacle">
             + Добавить точку
           </button>
@@ -616,8 +629,8 @@ onUnmounted(clearPollTimer);
   flex-wrap: wrap;
   margin-bottom: 20px;
   padding: 16px;
-  background-color: #eaf3ff;
-  border: 1px solid #b6d4fe;
+  background-color: #f3f4f6;
+  border: 1px solid #d6d9de;
   border-radius: 12px;
 }
 
@@ -629,7 +642,7 @@ onUnmounted(clearPollTimer);
 }
 
 .challenge-banner-main strong {
-  color: #1c4c8c;
+  color: #374151;
   font-size: 16px;
   word-break: break-word;
 }
@@ -650,14 +663,14 @@ onUnmounted(clearPollTimer);
 }
 
 .meta-chip-hidden {
-  color: #6f42c1;
+  color: #4b5563;
   font-weight: 600;
 }
 
 .hidden-maps-hint {
   margin: 10px 0 0 0;
   font-size: 13px;
-  color: #6f42c1;
+  color: #4b5563;
   text-align: center;
 }
 
@@ -667,7 +680,7 @@ onUnmounted(clearPollTimer);
   font-weight: 500;
   border: none;
   border-radius: 8px;
-  background-color: #007bff;
+  background-color: #4b5563;
   color: white;
   cursor: pointer;
   white-space: nowrap;
@@ -675,7 +688,7 @@ onUnmounted(clearPollTimer);
 }
 
 .btn-exit:hover {
-  background-color: #0069d9;
+  background-color: #374151;
 }
 
 /* Подсказка по языку */
@@ -779,7 +792,7 @@ input[type='number'] {
 
 input[type='number']:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: #4b5563;
 }
 
 /* Препятствия */
@@ -828,7 +841,7 @@ input[type='number']:focus {
 .obs-index {
   font-size: 12px;
   font-weight: bold;
-  color: #007bff;
+  color: #4b5563;
   margin-right: 4px;
 }
 
@@ -909,7 +922,7 @@ input[type='number']:focus {
 
 .code-textarea:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: #4b5563;
 }
 
 /* Кнопки запуска */
@@ -935,12 +948,12 @@ input[type='number']:focus {
 }
 
 .btn-primary {
-  background-color: #007bff;
+  background-color: #4b5563;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0056b3;
+  background-color: #374151;
   transform: translateY(-2px);
 }
 
@@ -955,12 +968,12 @@ input[type='number']:focus {
 }
 
 .btn-submit {
-  background-color: #28a745;
+  background-color: #4b5563;
   color: white;
 }
 
 .btn-submit:hover:not(:disabled) {
-  background-color: #1e7e34;
+  background-color: #374151;
   transform: translateY(-2px);
 }
 
@@ -976,15 +989,15 @@ input[type='number']:focus {
 }
 
 .submission-panel.pending {
-  background-color: #e7f1ff;
-  border-color: #b6d4fe;
-  color: #0b5ed7;
+  background-color: #f1f2f4;
+  border-color: #d6d9de;
+  color: #4b5563;
 }
 
 .submission-panel.success {
-  background-color: #d4edda;
-  border-color: #c3e6cb;
-  color: #155724;
+  background-color: #f1f2f4;
+  border-color: #d6d9de;
+  color: #374151;
 }
 
 .submission-panel.failure {
@@ -1046,7 +1059,7 @@ input[type='number']:focus {
 }
 
 .run-score strong {
-  color: #0b5ed7;
+  color: #4b5563;
 }
 
 .mono {
@@ -1072,9 +1085,9 @@ input[type='number']:focus {
 }
 
 .result-banner.success {
-  background-color: #d4edda;
-  color: #155724;
-  border: 1px solid #c3e6cb;
+  background-color: #f1f2f4;
+  color: #374151;
+  border: 1px solid #d6d9de;
 }
 
 .result-icon {

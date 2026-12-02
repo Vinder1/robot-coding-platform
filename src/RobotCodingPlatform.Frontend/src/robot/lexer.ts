@@ -11,7 +11,7 @@ const isDigit = (ch: string) => ch >= '0' && ch <= '9';
 /**
  * Повторяет Lexer из RobotCodingPlatform.Core:
  * нижний регистр, комментарии `#`, отступы кратны 4,
- * Indent/Dedent/EndOfLine-маркеры.
+ * Indent/Dedent/EndOfLine-маркеры, `let`, `=` и арифметика.
  */
 export function tokenize(text: string): Token[] {
   const normalized = text.toLowerCase();
@@ -85,7 +85,13 @@ export function tokenize(text: string): Token[] {
           position++;
         }
 
-        tokens.push({ kind: 'command', text: line.slice(start, position), line: lineNumber });
+        const word = line.slice(start, position);
+
+        if (word === 'let') {
+          tokens.push({ kind: 'let', line: lineNumber });
+        } else {
+          tokens.push({ kind: 'command', text: word, line: lineNumber });
+        }
       } else if (isDigit(current)) {
         position++;
         while (position < line.length && isDigit(line[position]!)) {
@@ -106,6 +112,18 @@ export function tokenize(text: string): Token[] {
       } else if (current === ')') {
         tokens.push({ kind: 'rparen', line: lineNumber });
         position++;
+      } else if (current === '+') {
+        tokens.push({ kind: 'plus', line: lineNumber });
+        position++;
+      } else if (current === '-') {
+        tokens.push({ kind: 'minus', line: lineNumber });
+        position++;
+      } else if (current === '*') {
+        tokens.push({ kind: 'star', line: lineNumber });
+        position++;
+      } else if (current === '/') {
+        tokens.push({ kind: 'slash', line: lineNumber });
+        position++;
       } else if (current === '<' || current === '>') {
         position++;
         if (position < line.length && line[position] === '=') {
@@ -118,7 +136,7 @@ export function tokenize(text: string): Token[] {
           position++;
           tokens.push({ kind: 'operator', text: '==', line: lineNumber });
         } else {
-          throw new RobotSyntaxError("Expected '==', got '='", lineNumber);
+          tokens.push({ kind: 'assign', line: lineNumber });
         }
       } else if (current === '!') {
         position++;

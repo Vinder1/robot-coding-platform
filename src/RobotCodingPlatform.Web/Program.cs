@@ -38,4 +38,7 @@ app.MapGet("/", () => Results.File("index.html", "text/html"));
 app.MapSwaggerAndScalar();
 app.MapCarter();
 
+app.MapFallback("/api/{**path}", () => Results.NotFound());
+app.MapFallbackToFile("index.html");
+
 app.Run();

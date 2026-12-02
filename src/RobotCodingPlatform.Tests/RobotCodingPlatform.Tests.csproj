@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\RobotCodingPlatform.Core\RobotCodingPlatform.Core.csproj" />
     <ProjectReference Include="..\RobotCodingPlatform.CodeGeneration\RobotCodingPlatform.CodeGeneration.csproj" />
+    <ProjectReference Include="..\RobotCodingPlatform.Web\RobotCodingPlatform.Web.csproj" />
   </ItemGroup>
 
 </Project>

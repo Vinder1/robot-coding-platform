@@ -18,23 +18,36 @@ export const useAuthStore = defineStore('auth', () => {
   const showRegisterModal = ref(false);
   const user = ref<NullableUser>(empty_nullable_user());
 
+  let initializationPromise: Promise<void> | null = null;
+
   const isAdmin = computed(
     () => user.value.hasUser && user.value.user.role?.trim().toLowerCase() === 'admin'
   );
 
   async function initialize() {
     try {
-      isLoggedIn.value = await auth.isSignedInWithRefresh();
+      const signedIn = await auth.isSignedInWithRefresh();
 
-      if (isLoggedIn.value) {
-        const profileData = await fetchUserProfile();
-        if (profileData.hasUser || !user.value.hasUser) {
-          user.value = profileData;
-        }
+      if (!signedIn) {
+        reset();
+        return;
       }
+
+      const profileData = await fetchUserProfile();
+
+      // Токен мог остаться от старой сессии (например, после пересоздания БД).
+      // Если профиль не получен, сбрасываем авторизацию, иначе профиль остаётся пустым.
+      if (!profileData.hasUser) {
+        auth.clear();
+        reset();
+        return;
+      }
+
+      user.value = profileData;
+      isLoggedIn.value = true;
     } catch (error) {
       console.error('Ошибка инициализации авторизации:', error);
-      isLoggedIn.value = false;
+      reset();
     } finally {
       isInitialized.value = true;
     }
@@ -62,6 +75,19 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = empty_nullable_user();
   }
 
+  /** Инициализирует сессию один раз, не дублируя запросы из роутера и App. */
+  function ensureInitialized(): Promise<void> {
+    if (isInitialized.value) {
+      return Promise.resolve();
+    }
+
+    initializationPromise ??= initialize().finally(() => {
+      initializationPromise = null;
+    });
+
+    return initializationPromise;
+  }
+
   return {
     isLoggedIn,
     isInitialized,
@@ -70,6 +96,7 @@ export const useAuthStore = defineStore('auth', () => {
     showRegisterOverlay: showRegisterModal,
     user,
     initialize,
+    ensureInitialized,
     reset
   };
 });

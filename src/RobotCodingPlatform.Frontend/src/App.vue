@@ -14,94 +14,84 @@
       <button @click="authStore.showRegisterOverlay = true" class="btn btn-register">Зарегистрироваться</button>
     </div>
 
-    <!-- Переключение окон -->
+    <!-- Навигация и текущее окно -->
     <template v-else>
       <nav class="window-tabs" role="tablist" aria-label="Окна платформы">
-        <button
-          type="button"
-          role="tab"
+        <RouterLink
           class="window-tab"
-          :class="{ active: activeTab === 'code' }"
-          :aria-selected="activeTab === 'code'"
-          @click="openFreeCode"
+          :class="{ active: isActive('code') }"
+          :aria-selected="isActive('code')"
+          role="tab"
+          :to="{ name: 'code' }"
         >
           Редактор кода
-        </button>
-        <button
-          type="button"
-          role="tab"
+        </RouterLink>
+        <RouterLink
           class="window-tab"
-          :class="{ active: activeTab === 'profile' }"
-          :aria-selected="activeTab === 'profile'"
-          @click="activeTab = 'profile'"
+          :class="{ active: isActive('profile') }"
+          :aria-selected="isActive('profile')"
+          role="tab"
+          :to="{ name: 'profile' }"
         >
           Профиль
-        </button>
-        <button
-          type="button"
-          role="tab"
+        </RouterLink>
+        <RouterLink
           class="window-tab"
-          :class="{ active: activeTab === 'challenges' }"
-          :aria-selected="activeTab === 'challenges'"
-          @click="activeTab = 'challenges'"
+          :class="{ active: isChallengesActive() }"
+          :aria-selected="isChallengesActive()"
+          role="tab"
+          :to="{ name: 'challenges' }"
         >
-          Поиск challenge
-        </button>
-        <button
+          Поиск испытания
+        </RouterLink>
+        <RouterLink
           v-if="authStore.isAdmin"
-          type="button"
-          role="tab"
           class="window-tab"
-          :class="{ active: activeTab === 'create-challenge' }"
-          :aria-selected="activeTab === 'create-challenge'"
-          @click="activeTab = 'create-challenge'"
+          :class="{ active: isActive('challenge-create') }"
+          :aria-selected="isActive('challenge-create')"
+          role="tab"
+          :to="{ name: 'challenge-create' }"
         >
           Создание challenge
-        </button>
-        <button
-          v-if="authStore.isAdmin"
-          type="button"
-          role="tab"
+        </RouterLink>
+        <RouterLink
+          v-if="authStore.isAdmin && isActive('challenge-edit')"
           class="window-tab"
-          :class="{ active: activeTab === 'admin' }"
-          :aria-selected="activeTab === 'admin'"
-          @click="activeTab = 'admin'"
+          :class="{ active: isActive('challenge-edit') }"
+          :aria-selected="isActive('challenge-edit')"
+          role="tab"
+          :to="{ name: 'challenge-edit', params: { id: route.params.id } }"
+        >
+          Редактирование challenge
+        </RouterLink>
+        <RouterLink
+          v-if="authStore.isAdmin"
+          class="window-tab"
+          :class="{ active: isActive('admin') }"
+          :aria-selected="isActive('admin')"
+          role="tab"
+          :to="{ name: 'admin' }"
         >
           Админ-панель
-        </button>
-        <button
+        </RouterLink>
+        <RouterLink
           v-if="authStore.isAdmin"
-          type="button"
-          role="tab"
           class="window-tab"
-          :class="{ active: activeTab === 'statistics' }"
-          :aria-selected="activeTab === 'statistics'"
-          @click="activeTab = 'statistics'"
+          :class="{ active: isActive('statistics') }"
+          :aria-selected="isActive('statistics')"
+          role="tab"
+          :to="{ name: 'statistics' }"
         >
           Статистика
-        </button>
+        </RouterLink>
       </nav>
 
       <main class="window">
-        <CodeRunner
-          v-show="activeTab === 'code'"
-          :challenge="activeChallenge"
-          @exit="exitChallenge"
-          @submitted="onSolutionSubmitted"
-        />
-        <UserInfo v-show="activeTab === 'profile'" />
-        <ChallengeSearch
-          v-show="activeTab === 'challenges'"
-          :refresh-token="challengeRefreshToken"
-          @try="onTryChallenge"
-        />
-        <ChallengeCreate
-          v-if="authStore.isAdmin"
-          v-show="activeTab === 'create-challenge'"
-          @created="onChallengeCreated"
-        />
-        <AdminPanel v-if="authStore.isAdmin" v-show="activeTab === 'admin'" />
-        <StatisticsPanel v-if="authStore.isAdmin" v-show="activeTab === 'statistics'" />
+        <RouterView v-slot="{ Component }">
+          <KeepAlive>
+            <component :is="Component" />
+          </KeepAlive>
+        </RouterView>
       </main>
     </template>
 
@@ -111,69 +101,44 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { watch } from 'vue';
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import SignUpOverlay from './components/SignUpOverlay.vue';
 import LogInOverlay from './components/LogInOverlay.vue';
-import UserInfo from './components/UserInfo.vue';
-import AdminPanel from './components/AdminPanel.vue';
-import StatisticsPanel from './components/StatisticsPanel.vue';
-import CodeRunner from './components/CodeRunner.vue';
-import ChallengeSearch from './components/ChallengeSearch.vue';
-import ChallengeCreate from './components/ChallengeCreate.vue';
 import { useAuthStore } from './stores/authStore.ts';
-import type { Challenge } from './types/challenge';
 
 const authStore = useAuthStore();
-authStore.initialize();
+void authStore.ensureInitialized();
 
-type WindowTab = 'code' | 'profile' | 'challenges' | 'create-challenge' | 'admin' | 'statistics';
-const activeTab = ref<WindowTab>('code');
-const challengeRefreshToken = ref(0);
-const activeChallenge = ref<Challenge | null>(null);
+const route = useRoute();
+const router = useRouter();
 
-function onChallengeCreated() {
-  challengeRefreshToken.value += 1;
-  activeTab.value = 'challenges';
+function isActive(name: string): boolean {
+  return route.name === name;
 }
 
-// После отправки решения обновляем список попыток в карточке испытания
-function onSolutionSubmitted() {
-  challengeRefreshToken.value += 1;
+function isChallengesActive(): boolean {
+  return route.name === 'challenges' || route.name === 'challenge-run';
 }
 
-function onTryChallenge(challenge: Challenge) {
-  activeChallenge.value = challenge;
-  activeTab.value = 'code';
-}
-
-function exitChallenge() {
-  activeChallenge.value = null;
-  activeTab.value = 'challenges';
-}
-
-// Клик по вкладке «Редактор кода» возвращает к свободному запуску кода
-function openFreeCode() {
-  activeChallenge.value = null;
-  activeTab.value = 'code';
-}
-
-// После выхода из аккаунта возвращаемся на вкладку с редактором
+// После выхода из аккаунта возвращаемся на публичную страницу
 watch(
   () => authStore.isLoggedIn,
   (isLoggedIn) => {
     if (!isLoggedIn) {
-      activeChallenge.value = null;
-      activeTab.value = 'code';
+      void router.push({ name: 'home' });
+    } else if (route.name === 'home') {
+      void router.push({ name: 'code' });
     }
   }
 );
 
-// Если роль администратора сняли, закрываем админ-панель и создание challenge
+// Если роль администратора сняли, закрываем админские маршруты
 watch(
   () => authStore.isAdmin,
   (isAdminNow) => {
-    if (!isAdminNow && (activeTab.value === 'admin' || activeTab.value === 'create-challenge' || activeTab.value === 'statistics')) {
-      activeTab.value = 'code';
+    if (!isAdminNow && route.meta.requiresAdmin) {
+      void router.push({ name: 'code' });
     }
   }
 );
@@ -230,21 +195,21 @@ watch(
 }
 
 .btn-login {
-  background-color: #28a745;
+  background-color: #4b5563;
   color: white;
 }
 
 .btn-login:hover {
-  background-color: #1e7e34;
+  background-color: #374151;
 }
 
 .btn-register {
-  background-color: #ffc107;
+  background-color: #d1d5db;
   color: #333;
 }
 
 .btn-register:hover {
-  background-color: #e0a800;
+  background-color: #bfc5cd;
 }
 
 /* Переключение окон */
@@ -258,6 +223,8 @@ watch(
 }
 
 .window-tab {
+  display: inline-flex;
+  align-items: center;
   padding: 10px 24px;
   border: none;
   border-radius: 9px;
@@ -266,17 +233,18 @@ watch(
   font-family: inherit;
   font-size: 15px;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .window-tab:hover {
-  color: #007bff;
+  color: #4b5563;
 }
 
 .window-tab.active {
   background-color: white;
-  color: #007bff;
+  color: #4b5563;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 

@@ -82,6 +82,10 @@ export class Robot {
   }
 
   private move(steps: number): void {
+    if (steps < 0) {
+      throw new Error('Step count cannot be negative.');
+    }
+
     for (let i = 0; i < steps; i++) {
       const [dx, dy] = delta(this.direction);
       const nextX = this.x + dx;

@@ -12,29 +12,22 @@ public static class Lexer
         var tokens = new List<Token>();
         var indents = new Stack<int>();
         indents.Push(0);
-
         var lines = text.Split('\n');
 
         for (var i = 0; i < lines.Length; i++)
         {
             var line = lines[i];
-
             if (line.Contains('#'))
                 line = line[..line.IndexOf('#')];
-
             if (string.IsNullOrWhiteSpace(line))
                 continue;
 
             var position = 0;
             var indentWidth = 0;
-
             while (position < line.Length && (line[position] == ' ' || line[position] == '\t'))
             {
-                if (line[position] == ' ')
-                    indentWidth++;
-                else
-                    indentWidth += TabWidth;
-
+                if (line[position] == ' ') indentWidth++;
+                else indentWidth += TabWidth;
                 position++;
             }
 
@@ -75,20 +68,21 @@ public static class Lexer
                     while (position < line.Length &&
                            (char.IsLetterOrDigit(line[position]) || line[position] == '_'))
                         position++;
-
-                    tokens.Add(new CommandToken(line[start..position], i + 1));
+                    var word = line[start..position];
+                    if (word == "let")
+                        tokens.Add(new MarkerToken(TokenKind.Let, i + 1));
+                    else
+                        tokens.Add(new CommandToken(word, i + 1));
                 }
                 else if (char.IsDigit(current))
                 {
                     position++;
                     while (position < line.Length && char.IsDigit(line[position]))
                         position++;
-
                     var text2 = line[start..position];
                     if (!int.TryParse(text2, NumberStyles.Integer,
-                                      CultureInfo.InvariantCulture, out var value))
+                            CultureInfo.InvariantCulture, out var value))
                         throw new SyntaxError($"Incorrect number '{text2}'", i + 1);
-
                     tokens.Add(new NumberToken(value, i + 1));
                 }
                 else if (current == '(')
@@ -101,13 +95,25 @@ public static class Lexer
                     tokens.Add(new MarkerToken(TokenKind.RParen, i + 1));
                     position++;
                 }
-                else if (current is '<' or '>')
+                else if (current == '+')
                 {
+                    tokens.Add(new MarkerToken(TokenKind.Plus, i + 1));
                     position++;
-                    if (position < line.Length && line[position] == '=')
-                        position++;
-
-                    tokens.Add(new OperatorToken(line[start..position], i + 1));
+                }
+                else if (current == '-')
+                {
+                    tokens.Add(new MarkerToken(TokenKind.Minus, i + 1));
+                    position++;
+                }
+                else if (current == '*')
+                {
+                    tokens.Add(new MarkerToken(TokenKind.Star, i + 1));
+                    position++;
+                }
+                else if (current == '/')
+                {
+                    tokens.Add(new MarkerToken(TokenKind.Slash, i + 1));
+                    position++;
                 }
                 else if (current == '=')
                 {
@@ -119,8 +125,15 @@ public static class Lexer
                     }
                     else
                     {
-                        throw new SyntaxError("Expected '==', got '='", i + 1);
+                        tokens.Add(new MarkerToken(TokenKind.Assign, i + 1));
                     }
+                }
+                else if (current is '<' or '>')
+                {
+                    position++;
+                    if (position < line.Length && line[position] == '=')
+                        position++;
+                    tokens.Add(new OperatorToken(line[start..position], i + 1));
                 }
                 else if (current == '!')
                 {

@@ -1,8 +1,7 @@
 <template>
   <div class="challenge-search-card">
     <div class="card-header">
-      <h2>Поиск challenge</h2>
-      <span class="endpoint-badge">api/challenges</span>
+      <h2>Поиск испытания</h2>
     </div>
 
     <!-- Поиск по названию -->
@@ -23,7 +22,7 @@
     <!-- Список -->
     <div v-if="isLoading && challenges.length === 0" class="empty-state">Загрузка...</div>
     <div v-else-if="filteredChallenges.length === 0" class="empty-state">
-      {{ challenges.length === 0 ? 'Пока нет ни одного challenge.' : 'По вашему запросу ничего не найдено.' }}
+      {{ challenges.length === 0 ? 'Пока нет ни одного испытания.' : 'По вашему запросу ничего не найдено.' }}
     </div>
     <ul v-else class="challenge-list">
       <li
@@ -56,6 +55,14 @@
       <div class="detail-header">
         <h3>{{ selected.name }}</h3>
         <div class="detail-actions">
+          <button
+            v-if="authStore.isAdmin"
+            type="button"
+            class="btn btn-secondary"
+            @click="editChallenge"
+          >
+            Редактировать
+          </button>
           <button type="button" class="btn btn-primary" @click="tryChallenge">
             Попробовать испытание
           </button>
@@ -109,9 +116,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onActivated, onMounted, ref, watch } from 'vue';
 import axios from 'axios';
 import { api } from '@/api/api';
+import { useAuthStore } from '@/stores/authStore';
 import type { Challenge, ChallengeSummary } from '@/types/challenge';
 import ChallengeRating from './ChallengeRating.vue';
 import SolutionAttempts from './SolutionAttempts.vue';
@@ -122,7 +130,10 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   try: [challenge: Challenge];
+  edit: [challengeId: string];
 }>();
+
+const authStore = useAuthStore();
 
 const challenges = ref<ChallengeSummary[]>([]);
 const selected = ref<Challenge | null>(null);
@@ -164,7 +175,7 @@ async function loadChallenges() {
       if (!fresh) selected.value = null;
     }
   } catch (error) {
-    errorMessage.value = describeError(error, 'Не удалось загрузить список challenge.');
+    errorMessage.value = describeError(error, 'Не удалось загрузить список испытаний.');
   } finally {
     isLoading.value = false;
   }
@@ -178,7 +189,7 @@ async function openChallenge(item: ChallengeSummary) {
     const { data } = await api.get<Challenge>(`/challenges/${item.id}`);
     selected.value = data;
   } catch (error) {
-    errorMessage.value = describeError(error, 'Не удалось загрузить challenge.');
+    errorMessage.value = describeError(error, 'Не удалось загрузить испытание.');
   } finally {
     isDetailLoading.value = false;
   }
@@ -187,6 +198,11 @@ async function openChallenge(item: ChallengeSummary) {
 function tryChallenge() {
   if (!selected.value) return;
   emit('try', selected.value);
+}
+
+function editChallenge() {
+  if (!selected.value) return;
+  emit('edit', selected.value.id);
 }
 
 function describeError(error: unknown, fallback: string): string {
@@ -209,6 +225,15 @@ watch(
 );
 
 onMounted(loadChallenges);
+
+// При возврате на вкладку из KeepAlive обновляем список и попытки.
+let hasBeenActivated = false;
+onActivated(() => {
+  if (hasBeenActivated) {
+    void loadChallenges();
+  }
+  hasBeenActivated = true;
+});
 </script>
 
 <style scoped>
@@ -242,16 +267,6 @@ onMounted(loadChallenges);
   font-size: 22px;
 }
 
-.endpoint-badge {
-  font-family: monospace;
-  font-size: 12px;
-  background-color: #e9ecef;
-  color: #555;
-  padding: 5px 10px;
-  border-radius: 6px;
-  font-weight: 600;
-}
-
 /* Поиск */
 .search-row {
   display: flex;
@@ -270,7 +285,7 @@ onMounted(loadChallenges);
 
 .search-row input:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: #4b5563;
 }
 
 /* Список */
@@ -297,13 +312,13 @@ onMounted(loadChallenges);
 }
 
 .challenge-item:hover {
-  border-color: #b6d4fe;
-  background-color: #f8fbff;
+  border-color: #d6d9de;
+  background-color: #fafafa;
 }
 
 .challenge-item.selected {
-  border-color: #007bff;
-  background-color: #eaf3ff;
+  border-color: #4b5563;
+  background-color: #f3f4f6;
 }
 
 .challenge-item-main {
@@ -334,8 +349,8 @@ onMounted(loadChallenges);
 }
 
 .hidden-chip {
-  color: #6f42c1;
-  background-color: #f3effa;
+  color: #4b5563;
+  background-color: #f1f2f4;
   font-weight: 600;
 }
 
@@ -503,12 +518,12 @@ onMounted(loadChallenges);
 }
 
 .btn-primary {
-  background-color: #007bff;
+  background-color: #4b5563;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0069d9;
+  background-color: #374151;
 }
 
 .btn-small {
