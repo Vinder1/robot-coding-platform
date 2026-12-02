@@ -629,8 +629,8 @@ onUnmounted(clearPollTimer);
   flex-wrap: wrap;
   margin-bottom: 20px;
   padding: 16px;
-  background-color: #f3f4f6;
-  border: 1px solid #d6d9de;
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
   border-radius: 12px;
 }
 
@@ -642,7 +642,7 @@ onUnmounted(clearPollTimer);
 }
 
 .challenge-banner-main strong {
-  color: #374151;
+  color: var(--accent-text);
   font-size: 16px;
   word-break: break-word;
 }
@@ -663,14 +663,14 @@ onUnmounted(clearPollTimer);
 }
 
 .meta-chip-hidden {
-  color: #4b5563;
+  color: var(--accent-text);
   font-weight: 600;
 }
 
 .hidden-maps-hint {
   margin: 10px 0 0 0;
   font-size: 13px;
-  color: #4b5563;
+  color: var(--accent-text);
   text-align: center;
 }
 
@@ -680,15 +680,15 @@ onUnmounted(clearPollTimer);
   font-weight: 500;
   border: none;
   border-radius: 8px;
-  background-color: #4b5563;
-  color: white;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 0.2s ease;
 }
 
 .btn-exit:hover {
-  background-color: #374151;
+  background-color: var(--accent-strong);
 }
 
 /* Подсказка по языку */
@@ -792,7 +792,7 @@ input[type='number'] {
 
 input[type='number']:focus {
   outline: none;
-  border-color: #4b5563;
+  border-color: var(--accent-text);
 }
 
 /* Препятствия */
@@ -841,7 +841,7 @@ input[type='number']:focus {
 .obs-index {
   font-size: 12px;
   font-weight: bold;
-  color: #4b5563;
+  color: var(--accent-text);
   margin-right: 4px;
 }
 
@@ -922,7 +922,7 @@ input[type='number']:focus {
 
 .code-textarea:focus {
   outline: none;
-  border-color: #4b5563;
+  border-color: var(--accent-text);
 }
 
 /* Кнопки запуска */
@@ -948,12 +948,12 @@ input[type='number']:focus {
 }
 
 .btn-primary {
-  background-color: #4b5563;
-  color: white;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #374151;
+  background-color: var(--accent-strong);
   transform: translateY(-2px);
 }
 
@@ -968,12 +968,12 @@ input[type='number']:focus {
 }
 
 .btn-submit {
-  background-color: #4b5563;
-  color: white;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .btn-submit:hover:not(:disabled) {
-  background-color: #374151;
+  background-color: var(--accent-strong);
   transform: translateY(-2px);
 }
 
@@ -989,15 +989,15 @@ input[type='number']:focus {
 }
 
 .submission-panel.pending {
-  background-color: #f1f2f4;
-  border-color: #d6d9de;
-  color: #4b5563;
+  background-color: var(--accent-highlight);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
 }
 
 .submission-panel.success {
-  background-color: #f1f2f4;
-  border-color: #d6d9de;
-  color: #374151;
+  background-color: var(--accent-highlight);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
 }
 
 .submission-panel.failure {
@@ -1059,7 +1059,7 @@ input[type='number']:focus {
 }
 
 .run-score strong {
-  color: #4b5563;
+  color: var(--accent-text);
 }
 
 .mono {
@@ -1085,9 +1085,9 @@ input[type='number']:focus {
 }
 
 .result-banner.success {
-  background-color: #f1f2f4;
-  color: #374151;
-  border: 1px solid #d6d9de;
+  background-color: var(--accent-highlight);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-border);
 }
 
 .result-icon {

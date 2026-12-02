@@ -127,31 +127,31 @@ p {
 }
 
 .btn-primary {
-  background-color: #4b5563;
-  color: white;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .btn-primary:hover {
-  background-color: #374151;
+  background-color: var(--accent-strong);
   transform: translateY(-2px);
 }
 
 .btn-login {
-  background-color: #4b5563;
-  color: white;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .btn-login:hover {
-  background-color: #374151;
+  background-color: var(--accent-strong);
 }
 
 .btn-register {
-  background-color: #d1d5db;
+  background-color: var(--accent-soft-button);
   color: #333;
 }
 
 .btn-register:hover {
-  background-color: #bfc5cd;
+  background-color: var(--accent-soft-button-hover);
 }
 
 /* Оверлеи */
@@ -207,7 +207,7 @@ p {
 
 .form-group input:focus {
   outline: none;
-  border-color: #4b5563;
+  border-color: var(--accent-text);
 }
 
 .error-message {

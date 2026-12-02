@@ -45,7 +45,7 @@ const router = createRouter({
       name: 'challenge-create',
       component: ChallengeCreateView,
       meta: {
-        title: 'Создание challenge',
+        title: 'Создание испытания',
         requiresAuth: true,
         requiresAdmin: true
       }
@@ -56,7 +56,7 @@ const router = createRouter({
       component: ChallengeEditView,
       props: (route) => ({ challengeId: String(route.params.id) }),
       meta: {
-        title: 'Редактирование challenge',
+        title: 'Редактирование испытания',
         requiresAuth: true,
         requiresAdmin: true
       }

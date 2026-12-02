@@ -67,6 +67,37 @@
       </div>
     </div>
 
+    <!-- Настройка акцентного цвета -->
+    <div class="theme-section">
+      <div class="theme-header">
+        <span class="detail-label">Цвет интерфейса</span>
+        <button type="button" class="theme-reset" @click="resetTheme">Сбросить</button>
+      </div>
+      <div class="theme-controls">
+        <input
+          type="color"
+          class="theme-picker"
+          :value="accentColor"
+          aria-label="Выбрать цвет интерфейса"
+          @input="onAccentInput"
+        />
+        <div class="theme-presets">
+          <button
+            v-for="preset in ACCENT_PRESETS"
+            :key="preset.value"
+            type="button"
+            class="theme-preset"
+            :class="{ active: accentColor === preset.value }"
+            :style="{ backgroundColor: preset.value }"
+            :title="preset.name"
+            :aria-label="`Цвет: ${preset.name}`"
+            @click="selectAccent(preset.value)"
+          />
+        </div>
+      </div>
+      <p class="theme-hint">Цвет сохраняется в этом браузере.</p>
+    </div>
+
     <!-- Кнопки действий -->
     <div class="profile-actions">
       <LogOut />
@@ -114,6 +145,12 @@ import axios from 'axios';
 import { useAuthStore } from '@/stores/authStore';
 import { auth } from '@/api/auth';
 import { api } from '@/api/api';
+import {
+  ACCENT_PRESETS,
+  getStoredAccentColor,
+  resetAccentColor,
+  saveAccentColor,
+} from '@/theme/accent';
 import LogOut from './LogOut.vue';
 
 const authStore = useAuthStore();
@@ -124,6 +161,19 @@ const confirmDelete = ref(false);
 const isLoading = ref(false);
 const errorMessage = ref('');
 const successMessage = ref('');
+const accentColor = ref(getStoredAccentColor());
+
+function onAccentInput(event: Event) {
+  accentColor.value = saveAccentColor((event.target as HTMLInputElement).value);
+}
+
+function selectAccent(value: string) {
+  accentColor.value = saveAccentColor(value);
+}
+
+function resetTheme() {
+  accentColor.value = resetAccentColor();
+}
 
 const user = computed(() => authStore.user);
 const player = computed(() => authStore.user.user);
@@ -246,8 +296,8 @@ function extractError(error: unknown, fallback: string): string {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background-color: #4b5563;
-  color: white;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
   font-size: 24px;
   font-weight: bold;
   display: flex;
@@ -288,8 +338,8 @@ function extractError(error: unknown, fallback: string): string {
 
 .btn-icon:hover {
   background-color: #f0f0f0;
-  color: #4b5563;
-  border-color: #4b5563;
+  color: var(--accent-text);
+  border-color: var(--accent-text);
 }
 
 /* Форма редактирования имени */
@@ -302,7 +352,7 @@ function extractError(error: unknown, fallback: string): string {
 
 .name-input {
   padding: 8px 12px;
-  border: 2px solid #4b5563;
+  border: 2px solid var(--accent-text);
   border-radius: 8px;
   font-size: 14px;
   width: 100%;
@@ -328,12 +378,12 @@ function extractError(error: unknown, fallback: string): string {
 }
 
 .btn-save {
-  background-color: #4b5563;
-  color: white;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .btn-save:hover {
-  background-color: #374151;
+  background-color: var(--accent-strong);
 }
 
 .btn-cancel {
@@ -369,8 +419,8 @@ function extractError(error: unknown, fallback: string): string {
 .success-message {
   margin-bottom: 20px;
   padding: 12px;
-  background-color: #f1f2f4;
-  color: #374151;
+  background-color: var(--accent-highlight);
+  color: var(--accent-text);
   border-radius: 8px;
   font-size: 14px;
 }
@@ -406,6 +456,86 @@ function extractError(error: unknown, fallback: string): string {
   font-family: 'Consolas', 'Monaco', monospace;
   font-size: 13px;
   color: #555;
+}
+
+/* Настройка акцентного цвета */
+.theme-section {
+  margin-bottom: 30px;
+  padding: 16px;
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+}
+
+.theme-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.theme-reset {
+  padding: 6px 12px;
+  font-size: 13px;
+  border: none;
+  border-radius: 6px;
+  background-color: #e9ecef;
+  color: #333;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.theme-reset:hover {
+  background-color: #dde2e6;
+}
+
+.theme-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.theme-picker {
+  width: 52px;
+  height: 40px;
+  padding: 3px;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  background-color: white;
+  cursor: pointer;
+}
+
+.theme-presets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.theme-preset {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid rgba(0, 0, 0, 0.12);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.theme-preset:hover {
+  transform: scale(1.08);
+}
+
+.theme-preset.active {
+  box-shadow: 0 0 0 3px white, 0 0 0 5px var(--accent);
+}
+
+.theme-hint {
+  margin: 10px 0 0 0;
+  font-size: 12px;
+  color: #888;
 }
 
 /* Основные кнопки */

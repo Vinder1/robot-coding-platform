@@ -391,7 +391,7 @@ onUnmounted(clearTimer);
 }
 
 .arena-cell.visited {
-  background-color: #eceef1;
+  background-color: var(--accent-visited);
 }
 
 .arena-cell.obstacle {
@@ -399,7 +399,7 @@ onUnmounted(clearTimer);
 }
 
 .arena-cell.goal {
-  background-color: #d9dce1;
+  background-color: var(--accent-goal);
 }
 
 .arena-cell.goal::after {
@@ -407,7 +407,7 @@ onUnmounted(clearTimer);
   position: absolute;
   inset: 22%;
   border-radius: 50%;
-  background-color: #4b5563;
+  background-color: var(--accent);
 }
 
 .arena-cell.start {
@@ -419,7 +419,7 @@ onUnmounted(clearTimer);
   position: absolute;
   inset: 28%;
   border-radius: 50%;
-  border: 2px solid #4b5563;
+  border: 2px solid var(--accent-text);
   box-sizing: border-box;
 }
 
@@ -430,8 +430,8 @@ onUnmounted(clearTimer);
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #9ca3af, #6b7280 65%, #4b5563);
-  border: 1px solid #374151;
+  background: radial-gradient(circle at 35% 30%, var(--accent-muted), var(--accent-mid) 65%, var(--accent));
+  border: 1px solid var(--accent-strong);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   z-index: 2;
   pointer-events: none;
@@ -471,12 +471,12 @@ onUnmounted(clearTimer);
 
 .swatch.start {
   background-color: #f5f5f6;
-  border-color: #4b5563;
+  border-color: var(--accent-text);
 }
 
 .swatch.goal {
-  background-color: #4b5563;
-  border-color: #4b5563;
+  background-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 .swatch.obstacle {
@@ -485,8 +485,8 @@ onUnmounted(clearTimer);
 }
 
 .swatch.visited {
-  background-color: #eceef1;
-  border-color: #adb3bc;
+  background-color: var(--accent-visited);
+  border-color: var(--accent-visited-border);
 }
 
 .arena-status {
@@ -517,13 +517,13 @@ onUnmounted(clearTimer);
 }
 
 .arena-status.running {
-  background-color: #f1f2f4;
-  color: #4b5563;
+  background-color: var(--accent-highlight);
+  color: var(--accent-text);
 }
 
 .arena-status.success {
-  background-color: #f1f2f4;
-  color: #374151;
+  background-color: var(--accent-highlight);
+  color: var(--accent-text);
 }
 
 .arena-status.failure,

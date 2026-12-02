@@ -285,7 +285,7 @@ onActivated(() => {
 
 .search-row input:focus {
   outline: none;
-  border-color: #4b5563;
+  border-color: var(--accent-text);
 }
 
 /* Список */
@@ -312,13 +312,13 @@ onActivated(() => {
 }
 
 .challenge-item:hover {
-  border-color: #d6d9de;
+  border-color: var(--accent-border);
   background-color: #fafafa;
 }
 
 .challenge-item.selected {
-  border-color: #4b5563;
-  background-color: #f3f4f6;
+  border-color: var(--accent-text);
+  background-color: var(--accent-soft);
 }
 
 .challenge-item-main {
@@ -349,8 +349,8 @@ onActivated(() => {
 }
 
 .hidden-chip {
-  color: #4b5563;
-  background-color: #f1f2f4;
+  color: var(--accent-text);
+  background-color: var(--accent-highlight);
   font-weight: 600;
 }
 
@@ -518,12 +518,12 @@ onActivated(() => {
 }
 
 .btn-primary {
-  background-color: #4b5563;
-  color: white;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #374151;
+  background-color: var(--accent-strong);
 }
 
 .btn-small {

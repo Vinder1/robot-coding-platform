@@ -1,7 +1,7 @@
 <template>
   <div class="challenge-create-card">
     <div class="card-header">
-      <h2>{{ isEditing ? 'Редактирование challenge' : 'Создание challenge' }}</h2>
+      <h2>{{ isEditing ? 'Редактирование испытания' : 'Создание испытания' }}</h2>
       <span class="endpoint-badge">
         {{ isEditing ? `PUT api/challenges/${challengeId}` : 'POST api/challenges' }}
       </span>
@@ -376,7 +376,7 @@
                 : 'Создание...'
               : isEditing
                 ? 'Сохранить изменения'
-                : 'Создать challenge'
+                : 'Создать испытание'
           }}
         </button>
         <button
@@ -697,12 +697,12 @@ async function submit() {
       );
 
       fillForm(data);
-      successMessage.value = `Challenge «${data.name}» обновлён.`;
+      successMessage.value = `Испытание «${data.name}» обновлено.`;
       emit('saved', data.id);
     } else {
       const { data } = await api.post<ChallengeDto>('/challenges', payload);
 
-      successMessage.value = `Challenge «${data.name}» создан.`;
+      successMessage.value = `Испытание «${data.name}» создано.`;
       resetForm(false);
       emit('created', data.id);
     }
@@ -831,13 +831,13 @@ function describeErrors(error: unknown): string[] {
     if (data?.error) return [data.error];
 
     if (error.response?.status === 401) return ['Требуется авторизация администратора.'];
-    if (error.response?.status === 403) return ['Недостаточно прав для создания challenge.'];
+    if (error.response?.status === 403) return ['Недостаточно прав для создания испытания.'];
 
-    return ['Не удалось создать challenge.'];
+    return ['Не удалось создать испытание.'];
   }
 
   if (error instanceof Error) return [error.message];
-  return ['Не удалось создать challenge.'];
+  return ['Не удалось создать испытание.'];
 }
 
 function resetForm(clearMessages = true) {
@@ -905,7 +905,7 @@ async function loadChallenge(id: string) {
 function describeLoadErrors(error: unknown): string[] {
   if (axios.isAxiosError(error)) {
     if (error.response?.status === 401) return ['Требуется авторизация администратора.'];
-    if (error.response?.status === 403) return ['Недостаточно прав для редактирования challenge.'];
+    if (error.response?.status === 403) return ['Недостаточно прав для редактирования испытания.'];
     if (error.response?.status === 404) return ['Испытание не найдено.'];
 
     const data = error.response?.data as { errors?: unknown; message?: string } | undefined;
@@ -1039,7 +1039,7 @@ watch(
 .form-field textarea:focus,
 .obstacle-add-row input:focus {
   outline: none;
-  border-color: #4b5563;
+  border-color: var(--accent-text);
 }
 
 .field-hint {
@@ -1210,7 +1210,7 @@ watch(
 }
 
 .map-cell:hover:not(:disabled) {
-  background-color: #e5e7eb;
+  background-color: var(--accent-selected);
 }
 
 .map-cell.obstacle {
@@ -1218,12 +1218,12 @@ watch(
 }
 
 .map-cell.start {
-  background-color: #4b5563;
+  background-color: var(--accent);
   cursor: not-allowed;
 }
 
 .map-cell.goal {
-  background-color: #4b5563;
+  background-color: var(--accent);
   cursor: not-allowed;
 }
 
@@ -1252,12 +1252,12 @@ watch(
 }
 
 .btn-primary {
-  background-color: #4b5563;
-  color: white;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #374151;
+  background-color: var(--accent-strong);
 }
 
 .btn-secondary {
@@ -1293,8 +1293,8 @@ watch(
 .loading-message {
   margin-bottom: 20px;
   padding: 12px;
-  background-color: #f1f2f4;
-  color: #4b5563;
+  background-color: var(--accent-highlight);
+  color: var(--accent-text);
   border-radius: 8px;
   font-size: 14px;
 }
@@ -1314,8 +1314,8 @@ watch(
 .success-message {
   margin-bottom: 20px;
   padding: 12px;
-  background-color: #f1f2f4;
-  color: #374151;
+  background-color: var(--accent-highlight);
+  color: var(--accent-text);
   border-radius: 8px;
   font-size: 14px;
 }

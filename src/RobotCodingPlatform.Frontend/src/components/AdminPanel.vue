@@ -489,7 +489,7 @@ onMounted(loadUsers);
 
 .search-row input:focus {
   outline: none;
-  border-color: #4b5563;
+  border-color: var(--accent-text);
 }
 
 .checkbox-row {
@@ -556,7 +556,7 @@ onMounted(loadUsers);
 }
 
 .user-row.selected {
-  background-color: #f3f4f6;
+  background-color: var(--accent-soft);
 }
 
 .user-row.deleted .name-text,
@@ -597,8 +597,8 @@ onMounted(loadUsers);
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background-color: #4b5563;
-  color: white;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
   font-size: 13px;
   font-weight: bold;
   display: flex;
@@ -664,8 +664,8 @@ onMounted(loadUsers);
 .success-message {
   margin-bottom: 20px;
   padding: 12px;
-  background-color: #f1f2f4;
-  color: #374151;
+  background-color: var(--accent-highlight);
+  color: var(--accent-text);
   border-radius: 8px;
   font-size: 14px;
 }
@@ -691,8 +691,8 @@ onMounted(loadUsers);
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background-color: #4b5563;
-  color: white;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
   font-size: 20px;
   font-weight: bold;
   display: flex;
@@ -752,8 +752,8 @@ onMounted(loadUsers);
 }
 
 .active-badge {
-  background-color: #f1f2f4;
-  color: #374151;
+  background-color: var(--accent-highlight);
+  color: var(--accent-text);
 }
 
 .deleted-badge {
@@ -826,7 +826,7 @@ onMounted(loadUsers);
 
 .role-row select:focus {
   outline: none;
-  border-color: #4b5563;
+  border-color: var(--accent-text);
 }
 
 /* Кнопки */
@@ -846,12 +846,12 @@ onMounted(loadUsers);
 }
 
 .btn-primary {
-  background-color: #4b5563;
-  color: white;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #374151;
+  background-color: var(--accent-strong);
 }
 
 .btn-secondary {
@@ -888,12 +888,12 @@ onMounted(loadUsers);
 
 .btn-restore {
   width: 100%;
-  background-color: #4b5563;
-  color: white;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .btn-restore:hover:not(:disabled) {
-  background-color: #374151;
+  background-color: var(--accent-strong);
 }
 
 @media (max-width: 640px) {

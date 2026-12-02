@@ -52,7 +52,7 @@
           role="tab"
           :to="{ name: 'challenge-create' }"
         >
-          Создание challenge
+          Создание испытания
         </RouterLink>
         <RouterLink
           v-if="authStore.isAdmin && isActive('challenge-edit')"
@@ -62,7 +62,7 @@
           role="tab"
           :to="{ name: 'challenge-edit', params: { id: route.params.id } }"
         >
-          Редактирование challenge
+          Редактирование испытания
         </RouterLink>
         <RouterLink
           v-if="authStore.isAdmin"
@@ -195,21 +195,21 @@ watch(
 }
 
 .btn-login {
-  background-color: #4b5563;
-  color: white;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .btn-login:hover {
-  background-color: #374151;
+  background-color: var(--accent-strong);
 }
 
 .btn-register {
-  background-color: #d1d5db;
+  background-color: var(--accent-soft-button);
   color: #333;
 }
 
 .btn-register:hover {
-  background-color: #bfc5cd;
+  background-color: var(--accent-soft-button-hover);
 }
 
 /* Переключение окон */
@@ -239,12 +239,12 @@ watch(
 }
 
 .window-tab:hover {
-  color: #4b5563;
+  color: var(--accent-text);
 }
 
 .window-tab.active {
   background-color: white;
-  color: #4b5563;
+  color: var(--accent-text);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
